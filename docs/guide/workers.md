@@ -28,7 +28,7 @@ Full implementation delegation requires one of:
 
 1. An explicit user `/use:worker` or `@worker` invocation for the named task (which
    directly authorizes worker use without a second confirmation prompt).
-2. A task that originates from `/improve` or an `/improve:*` variant.
+2. A task that originates from `/improve`, with or without a scope.
 
 A command or skill cannot invoke `worker` automatically to grant itself worker
 authority, and implementation-plan approval still applies if no plan is approved yet.

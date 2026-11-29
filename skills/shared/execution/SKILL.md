@@ -22,7 +22,7 @@ Implementation workers (`implement`, `ui`) are available only when:
 - the user explicitly invokes `/use:worker` or `@worker` for the identified task
   under the [`worker` skill](../../worker/SKILL.md); that invocation directly
   authorizes worker use with no separate confirmation; or
-- the task originates from `/improve` or any `/improve:*` variant, including
+- the task originates from `/improve`, with or without a scope, including
   nested planning/fixing.
 
 Record the authority source and task boundary in conversation. Authority covers

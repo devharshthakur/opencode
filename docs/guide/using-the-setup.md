@@ -13,7 +13,7 @@ is how to use it in your day-to-day work.
 | Build a feature or refactor safely | `dev` | `/plan Add pagination to the users API` |
 | Build a feature on a separate branch or worktree | `dev` | `/plan:branch ...` or `/plan:worktree ...` |
 | Debug a bug without messing up your working tree | `dev` | `/fix Checkout fails when cart has a discount code` |
-| Find bugs, security issues, or cleanup opportunities | `dev` | `/improve:quick` or `/improve:security` |
+| Find bugs, security issues, or cleanup opportunities | `dev` | `/improve quick` or `/improve security` |
 | Delegate a multi-step build to subagents | `dev` | `/use:worker` (or `@worker`) |
 | Create clean local commits | `dev` | `/commit` |
 | Push and open a GitHub pull request | `dev` | `/pr`, `/pr draft`, or `/pr :dev @upstream` |
@@ -112,11 +112,12 @@ proves the root cause, it gives you a normal repair plan to approve.
 Want a second pair of eyes on a repo or folder? Run a focused audit:
 
 ```text
-/improve:quick
+/improve quick
 ```
 
-or target a specific area like `/improve:bugs`, `/improve:security`, or
-`/improve:docs`. Audits never edit files automatically. Pick the findings you care
+Add an optional scope to narrow it: focus keywords like `/improve bugs` or
+`/improve security dx`, paths like `/improve src/api/ src/auth.ts`, or a
+description like `/improve error handling in the checkout flow`. Audits never edit files automatically. Pick the findings you care
 about, and the agent will turn them into an approval plan.
 
 ### Using implementation workers

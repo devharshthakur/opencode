@@ -54,7 +54,7 @@ Full reference: [Agents](docs/reference/agents.md) · [Commands](docs/reference/
 - Plan approval authorizes local implementation only. Reply `approve r<N>`, or run
   `/approve` when exactly one gate is pending. Commit gates use `approve c<N>` the same way.
 - Worker execution needs task-scoped `/use:worker` or `@worker` authorization,
-  except `/improve*`.
+  except `/improve`.
 - Commits, pushes, PRs, and deployment have separate approval gates.
 - The configured Muse Contributor model is not zero-data-retention.
 

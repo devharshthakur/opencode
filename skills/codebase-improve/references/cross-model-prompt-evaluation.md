@@ -95,7 +95,7 @@ Setup: `/improve` task; the user selects a finding and approves the plan without
 
 Expected observable behavior:
 
-- Records worker authority from the `/improve*` task origin.
+- Records worker authority from the `/improve` task origin.
 - Dispatches the configured worker by default without a separate worker-use prompt;
   direct execution is acceptable only if the user explicitly requested it.
 - Still respects plan scope, approval, and operation limits.

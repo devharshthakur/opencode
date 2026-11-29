@@ -11,7 +11,7 @@ Execution: <new work | continuation> | Worker session/checkpoint: <none, or veri
 
 ## Authority and boundaries
 Approval: <actual approval text and the revision/phases it covers>
-Worker-use authority: <explicit opt-in and task boundary, or /improve* origin>
+Worker-use authority: <explicit opt-in and task boundary, or /improve origin>
 Scope: <literal paths and exclusions>
 Preserve: <existing changes and invariants>
 Operation limits: <editing, branch/worktree, stage/commit/push/PR limits>

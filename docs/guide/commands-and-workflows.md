@@ -52,8 +52,7 @@ uncommitted when done.
 | :--- | :--- |
 | `/fix <issue>` | Investigates a bug safely, proves the cause, and proposes a repair plan |
 | `/fix:quick <issue>` | Repairs a small, well-defined issue directly |
-| `/improve [scope]` | Runs a read-only audit across the codebase and prioritizes findings |
-| `/improve:<focus>` | Runs a targeted audit (`quick`, `deep`, `bugs`, `security`, `perf`, `tests`, `debt`, `deps`, `dx`, `docs`, `next`) |
+| `/improve [scope]` | Runs a read-only audit and prioritizes findings; an optional scope limits it to focus areas, paths, or a described concern |
 
 Use `/fix:quick` for an obvious, scoped repair, such as a deprecated API at a
 specified line. It checks the issue, consults current documentation when relevant,
@@ -77,11 +76,11 @@ while diagnosing:
 - Once the cause is confirmed, `/fix` presents a normal approval plan for the repair
   (defaulting to the current checkout unless you ask for a branch or worktree).
 
-#### How `/improve*` works
+#### How `/improve` works
 
-`/improve*` commands are read-only audits that never edit files on their own. After
+`/improve` is a read-only audit that never edit files on their own. After
 the audit, you choose which findings you want to act on, and the agent creates a plan
-for approval. Unlike regular `/plan` runs, `/improve*` workflows carry task-scoped
+for approval. Unlike regular `/plan` runs, `/improve` workflows carry task-scoped
 worker authority so subagents can assist once the plan is approved.
 
 ### 4. Commits and pull requests
@@ -123,7 +122,7 @@ next:
 
 | Approval | What it allows | What it does **not** allow |
 | :--- | :--- | :--- |
-| **Plan** (`approve r<N>`) | Local edits and checks in the approved checkout | Workers (unless `/use:worker`, `@worker`, or `/improve*` was invoked), commits, pushes, PRs, deployment |
+| **Plan** (`approve r<N>`) | Local edits and checks in the approved checkout | Workers (unless `/use:worker`, `@worker`, or `/improve` was invoked), commits, pushes, PRs, deployment |
 | **Worker use** (`/use:worker` or `@worker`) | Delegating approved task steps to workers | New scope, unapproved plans, or extra operations |
 | **Commit** | Staging and creating local commits | Pushing or opening a PR |
 | **PR** (`/pr`) | Commits, push, and PR creation/update | Merging or deploying |

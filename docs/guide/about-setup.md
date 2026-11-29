@@ -90,7 +90,7 @@ Your main `dev` session owns work by default:
 - **Implementation workers (`implement`, `ui`)** do **not** run automatically on
   regular tasks. Running `/use:worker` or `@worker` directly authorizes worker use
   for that task—no extra confirmation prompt needed. The only other way they run is
-  inside `/improve*` workflows, which carry worker authority for the task after you
+  inside `/improve` workflows, which carry worker authority for the task after you
   choose findings and approve the plan.
 
 For the full handoff lifecycle and rules, see [Workers](./workers.md).

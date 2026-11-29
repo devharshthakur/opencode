@@ -18,7 +18,7 @@ Commands pre-fill read-only, local-only context through fixed `!` blocks that ne
 - `/plan*`, `/setup`, `/fix`: Git status and recent log.
 - `/commit*`: `preflight.sh` output (branch, every untracked file, staged/unstaged statistics) and `conventions.sh` output (recent commit subjects, commit-convention files).
 - `/pr`: `preflight.sh` output and recent commits. The agent then runs `pr-target.sh` once with your arguments quoted; it resolves remotes, base, head branch action, author/merge checks, `gh` auth, and existing PRs without mutating anything.
-- `/improve*`, `/setup`: `recon.py` project inventory (instructions, manifests, package managers, scripts, task targets, CI, tooling).
+- `/improve`, `/setup`: `recon.py` project inventory (instructions, manifests, package managers, scripts, task targets, CI, tooling).
 
 `/plan`, `/setup`, and `/ask` ask clarifying questions until the task is unambiguous.
 
@@ -40,22 +40,17 @@ Both keep the current model and require the same revisioned plan approval.
 | :--- | :--- |
 | `/fix <issue>` | Diagnose in disposable storage and propose an evidence-backed repair |
 | `/fix:quick <issue>` | Repair a small, well-defined issue directly |
-| `/improve [scope]` | Standard audit across all areas |
-| `/improve:quick` | Quick hotspot audit; no prompt required |
-| `/improve:deep` | Broader package-scoped audit; no prompt required |
-| `/improve:bugs` | Correctness and failure paths |
-| `/improve:security` | Security and access control |
-| `/improve:perf` | Performance and resource costs |
-| `/improve:tests` | Test coverage and verification infrastructure |
-| `/improve:debt` | Architecture and technical debt |
-| `/improve:deps` | Dependencies and migrations |
-| `/improve:dx` | Developer experience and tooling |
-| `/improve:docs` | Documentation with concrete maintenance cost |
-| `/improve:next` | Grounded product-direction options |
+| `/improve [scope]` | Standard audit across all areas, or only the given scope |
 
-Run `/improve*` in `dev`. Audits are read-only and leave files unchanged. Selecting
+The optional scope accepts any mix of a depth (`quick`, `standard`, `deep`), focus
+keywords (`bugs`, `security`, `perf`, `tests`, `debt`, `deps`, `dx`, `docs`,
+`next`), files, folders, globs, or a prose description. With a scope, the audit
+covers only that scope. Examples: `/improve dx`, `/improve deep server/`,
+`/improve src/auth.ts`, `/improve slow startup in the CLI`.
+
+Run `/improve` in `dev`. Audits are read-only and leave files unchanged. Selecting
 findings is not implementation approval. The selected work still needs a plan and
-approval. `/improve*` tasks retain task-scoped worker authority through nested
+approval. `/improve` tasks retain task-scoped worker authority through nested
 workflows.
 
 `/fix` performs read-only discovery first, then investigative mutations only in
@@ -136,7 +131,7 @@ authoritative; these are the primary dependencies:
 | `/plan*` | `plan` |
 | `/setup` | `setup` |
 | `/fix` | `fix` |
-| `/improve*` | `codebase-improve` |
+| `/improve` | `codebase-improve` |
 | `/commit*` | `commit` |
 | `/pr` | `pr` |
 | `/use:worker` | `worker` |
