@@ -9,6 +9,7 @@ is how to use it in your day-to-day work.
 | :--- | :--- | :--- |
 | Brainstorm or search the web without touching files | `chat` | Just type your question |
 | Understand how part of your codebase works | `dev` | `/ask How does auth middleware validate tokens?` |
+| Design a feature, API, or architecture before building | `dev` | `/discuss Design auth for our web app` |
 | Make a tiny, obvious edit | `dev` | `/quick Fix the typo in the login button label` |
 | Build a feature or refactor safely | `dev` | `/plan Add pagination to the users API` |
 | Build a feature on a separate branch or worktree | `dev` | `/plan:branch ...` or `/plan:worktree ...` |

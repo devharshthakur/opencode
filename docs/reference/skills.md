@@ -13,6 +13,7 @@ deliberately.
 | Skill | Purpose |
 | :--- | :--- |
 | `plan` | Plan project changes without switching models or implementing before approval |
+| `discuss` | Discuss a software design and produce a revisioned design record; grants no implementation authority |
 | `fix` | Investigate in disposable storage and propose evidence-backed repairs |
 | `worker` | Authorize task-scoped worker execution directly via explicit invocation |
 | `git-isolation` | Prepare explicitly approved local branch or worktree isolation |

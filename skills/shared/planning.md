@@ -9,6 +9,13 @@ Load `opencode` before relying on OpenCode V2 behavior; include reload behavior
 and fresh-session validation for OpenCode changes. Load `writing-for-agents`
 when designing changes to agent instructions, commands, or skills.
 
+## Design input
+
+If the task names a design file (for example `docs/design/<slug>.md`) or a
+`/discuss` revision `d<N>`, read it. Treat its decisions as settled; reopen one
+only with new evidence from the code or documentation. A design grants no
+implementation authority: the plan still needs its own gate.
+
 ## Before approval
 
 Inspect with native tools and bounded shell commands. Inspect unfamiliar

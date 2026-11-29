@@ -53,6 +53,8 @@ Challenge any part of the request the need does not justify, then route by phase
 
 - Planning (`/plan*`, before approval): raise it as a clarification question with the
   smaller option recommended. The plan skill owns how questions are asked.
+- Design (`/discuss`): raise it as a design-decision question with the smaller option
+  recommended. The discuss skill owns the flow.
 - Approved execution (`/approve`): the approved revision is settled. Do not
   re-challenge it; build the approved scope with the smallest complete change.
 - `/quick`, `/qk`: ask only if the answer materially changes the result. Otherwise

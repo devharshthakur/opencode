@@ -8,6 +8,7 @@ they do not broaden authority.
 | Command | Purpose | Writes |
 | :--- | :--- | :--- |
 | `/ask <question>` | Answer a project question with read-only discovery | No |
+| `/discuss <topic>` | Discuss a software design and produce a design record `d<N>`; grants no implementation authority | Only `docs/design/<slug>.md`, after you confirm |
 | `/quick <task>` | Execute directly without a planning gate | Local implementation only |
 | `/plan <task>` | Plan in the current checkout, then implement after approval | After approval |
 | `/setup <sources...>` | Plan a customized setup from docs, URLs, attachments, or skills | After approval |
@@ -20,7 +21,10 @@ Commands pre-fill read-only, local-only context through fixed `!` blocks that ne
 - `/pr`: `preflight.sh` output and recent commits. The agent then runs `pr-target.sh` once with your arguments quoted; it resolves remotes, base, head branch action, author/merge checks, `gh` auth, and existing PRs without mutating anything.
 - `/improve`, `/setup`: `recon.py` project inventory (instructions, manifests, package managers, scripts, task targets, CI, tooling).
 
-`/plan`, `/setup`, and `/ask` ask clarifying questions until the task is unambiguous.
+`/plan`, `/setup`, `/ask`, and `/discuss` ask clarifying questions until the task is unambiguous.
+
+`/discuss` runs in `dev` with `/ask` limits and has no approval gate. Name its design file or
+revision in a later `/plan` to treat the design's decisions as settled.
 
 `/plan` uses local `HEAD` as the base and keeps delivery local and uncommitted.
 Planning does not edit files, install dependencies, or mutate Git.
@@ -129,6 +133,7 @@ authoritative; these are the primary dependencies:
 | :--- | :--- |
 | `/ask`, `/quick`, `/fix:quick` | None |
 | `/plan*` | `plan` |
+| `/discuss` | `discuss` |
 | `/setup` | `setup` |
 | `/fix` | `fix` |
 | `/improve` | `codebase-improve` |

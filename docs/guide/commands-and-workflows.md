@@ -8,7 +8,7 @@ the job and follow its built-in checkpoints.
 
 Each slash command lives in `commands/`. Commands with a skill marker—such as `/plan`
 or `/fix`—use the `command-skills.ts` plugin to attach their matching skill from
-`skills/`. A marker can list several skills; `/plan*`, `/approve`, `/quick`, and `/fix*` also attach
+`skills/`. A marker can list several skills; `/plan*`, `/discuss`, `/approve`, `/quick`, and `/fix*` also attach
 `ponytail` (smallest complete change).
 
 Commands **select a workflow** and its authorization rules. Your arguments narrow
@@ -21,6 +21,7 @@ what the agent works on, not what it is allowed to do.
 | Command | When to use it | Edits files? |
 | :--- | :--- | :--- |
 | `/ask <question>` | Explore how something works in the codebase | No (read-only) |
+| `/discuss <topic>` | Design a feature, API, or architecture with the agent; produces a design record | Only `docs/design/<slug>.md`, after you confirm |
 | `/quick <task>` | Make a small, obvious change without a planning round | Yes (local edits only) |
 
 Use `/ask` when you just want answers backed by file references. Use `/quick` for

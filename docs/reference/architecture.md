@@ -31,7 +31,7 @@ directories may need an explicit reload or service restart.
 | Plugin | Behavior |
 | :--- | :--- |
 | `caveman-auto.ts` | Attaches the installed `caveman` skill once per session or compaction cycle, persists attachment state, and requests compaction near 180k context tokens |
-| `command-skills.ts` | Reads a trailing `<!-- opencode:skill <id> [<id>...] -->` marker, attaches each listed skill once per compaction cycle, and removes the marker. `ponytail` rides on the plan, approve, quick, and fix command markers |
+| `command-skills.ts` | Reads a trailing `<!-- opencode:skill <id> [<id>...] -->` marker, attaches each listed skill once per compaction cycle, and removes the marker. `ponytail` rides on the plan, discuss, approve, quick, and fix command markers |
 | `english-output.ts` | Adds the English-output instruction to model requests, titles, and compaction without duplicate injection |
 
 The skill plugins no-op when a skill is missing and log failures. Remove a plugin
