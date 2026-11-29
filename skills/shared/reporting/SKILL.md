@@ -11,6 +11,7 @@ including on blockers. Lead with the result or exact blocker. Report concisely:
 - What changed and which acceptance criteria are proved.
 - For tracked work, final Todo statuses by ID with evidence and blockers; say if the todo tool was unavailable. The parent updates its list only after assessing a worker's evidence ([todo transfer](../approval-handoff/SKILL.md#session-local-todo-transfer)).
 - Actual passing, failing, blocked, and unrun checks, with baseline failures separate.
+- Scope skipped on purpose, shortcuts taken with their known limit, and any risk the user must know, in one or two lines.
 - Limitations and any pending fresh-session proof for configuration changes.
 - Cleanup: resources removed and verified, or none created; retained resources, failures, and safe next steps. Mention pre-existing resources only when relevant.
 - Repository, branch, path, retained isolation or backups, staged status, preserved pre-existing work. State plainly when work is uncommitted and local.
