@@ -13,8 +13,9 @@ workflows.
 Inspect the identified lines and relevant context first. Verify the reported issue
 instead of assuming the diagnosis. For library, API, or platform behavior, consult
 current official documentation using the available documentation tools. Make the
-smallest supported repair, run focused checks appropriate to the change, review
-the diff, and report results and any unverified behavior.
+smallest supported repair of the root cause, never a local workaround. Run focused
+checks appropriate to the change, review the diff, and report results and any
+unverified behavior.
 
 If the issue needs substantial investigation, the repair is not well-defined, or
 the change would grow beyond a quick fix, stop and suggest `/fix` rather than
@@ -25,3 +26,4 @@ completion or reporting a blocker. Follow `reporting` for the result.
 
 Issue:
 $ARGUMENTS
+<!-- opencode:skill ponytail -->

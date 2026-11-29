@@ -7,4 +7,4 @@ This message is the user's direct approval reply, equivalent to typing `approve 
 
 Arguments (optional gate ID such as `r2` or `c1`, and optional `brief`):
 $ARGUMENTS
-<!-- opencode:skill approval-handoff -->
+<!-- opencode:skill approval-handoff ponytail -->

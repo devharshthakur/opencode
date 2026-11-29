@@ -8,7 +8,8 @@ the job and follow its built-in checkpoints.
 
 Each slash command lives in `commands/`. Commands with a skill marker—such as `/plan`
 or `/fix`—use the `command-skills.ts` plugin to attach their matching skill from
-`skills/`.
+`skills/`. A marker can list several skills; `/plan*`, `/approve`, `/quick`, and `/fix*` also attach
+`ponytail` (smallest complete change).
 
 Commands **select a workflow** and its authorization rules. Your arguments narrow
 what the agent works on, not what it is allowed to do.

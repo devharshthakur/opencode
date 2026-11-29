@@ -65,6 +65,10 @@ Use environment references in tracked config. Never print or commit secrets. Loc
 The Caveman writing style is optional. Its plugin attaches the `caveman` skill only
 when that skill is installed and discoverable. The plugin does not install it.
 
+The `ponytail` skill ships with this setup. Command markers attach it to `/plan*`,
+`/approve`, `/quick`, and `/fix*`: it favors the smallest complete change, challenges
+unjustified scope during planning, and keeps bug repairs at the root cause.
+
 ## Verify in the TUI
 
 Open a terminal in any project directory and start OpenCode. In a fresh session,

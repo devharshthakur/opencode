@@ -15,4 +15,4 @@ Git snapshot at invocation (read-only; re-check before relying on it):
 
 Issue:
 $ARGUMENTS
-<!-- opencode:skill fix -->
+<!-- opencode:skill fix ponytail -->

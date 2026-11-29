@@ -24,7 +24,9 @@ Think of the setup as five building blocks that layer on top of each other:
 When you run a command such as `/plan Add dark mode`, OpenCode loads the command file
 from `commands/`, attaches its matching skill from `skills/` via the
 `command-skills.ts` plugin, and runs the workflow using your active primary agent
-(`dev`) and your chosen model.
+(`dev`) and your chosen model. A marker may attach several skills: the `ponytail`
+skill (smallest complete change) rides on the `/plan*`, `/approve`, `/quick`, and
+`/fix*` commands.
 
 ## Primary agents: `dev` and `chat`
 

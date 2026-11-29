@@ -18,6 +18,7 @@ deliberately.
 | `git-isolation` | Prepare explicitly approved local branch or worktree isolation |
 | `codebase-improve` | Audit a codebase, prioritize findings, then plan selected work |
 | `setup` | Adapt a documented setup to the current project and plan it |
+| `ponytail` | Smallest complete change with phase-routed scope challenge; root-cause fixes for `/fix*` |
 
 These skills define investigation and approval flow. They do not grant implementation
 authority on their own.

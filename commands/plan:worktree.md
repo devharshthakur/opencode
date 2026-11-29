@@ -11,4 +11,4 @@ Git snapshot at invocation (read-only; re-check before relying on it):
 
 Task:
 $ARGUMENTS
-<!-- opencode:skill plan -->
+<!-- opencode:skill plan ponytail -->

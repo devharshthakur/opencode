@@ -9,3 +9,4 @@ Before resource creation, load the `cleanup` skill; verify cleanup before comple
 
 Task:
 $ARGUMENTS
+<!-- opencode:skill ponytail -->
