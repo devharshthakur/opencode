@@ -93,7 +93,7 @@ authorizes commits or pushes.
 | :--- | :--- | :--- |
 | `/commit [scope]` | Proposes clean, grouped commit messages and file counts in a required table | Waits for `approve c1` (or `/approve`) before staging or committing |
 | `/commit:auto [scope]` | Creates scoped local commits directly | Running the command authorizes local commits (still stops for secrets or unclear scope) |
-| `/pr [:<base>] [@<remote>] [draft]` | Commits changes, pushes, and opens or updates a GitHub PR (`:dev` sets the base branch, `@upstream` targets another remote's repo) | Running the command authorizes the PR flow |
+| `/pr [:<base>] [@<remote>] [draft] [merges]` | Commits changes, pushes, and opens or updates a GitHub PR (`:dev` sets the base branch, `@upstream` targets another remote's repo) | Running the command authorizes the PR flow |
 
 `/approve` sends your approval reply for the single pending plan or commit gate. Gates
 end with `Gate: plan r<N>` or `Gate: commit c<N>`. Bare `/approve` works only when exactly

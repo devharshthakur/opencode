@@ -68,7 +68,8 @@ create, update, custom-target, and draft delivery. Resolve the target with the
    commits, rerun the resolver with the same arguments; it must report
    `result: ready`, `head_action: reuse`, and the final `existing_pr`. Its
    outgoing-history check covers merge commits and authors other than the
-   configured Git identity; there is no override. Review the complete outgoing
+   configured Git identity. The `merges` token waives only the merge-commit check;
+   there is no override for authors. Review the complete outgoing
    diff relative to the verified base ref yourself: secrets or an empty diff
    block publication.
 

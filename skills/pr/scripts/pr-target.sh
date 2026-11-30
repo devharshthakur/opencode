@@ -1,6 +1,6 @@
 #!/bin/sh
 # Resolve and check a /pr target without changing anything.
-# Usage: sh pr-target.sh [:<base>] [@<remote>] [draft]   (checkout as workdir)
+# Usage: sh pr-target.sh [:<base>] [@<remote>] [draft] [merges]   (checkout as workdir)
 # Output: "key: value" lines, "BLOCKER: ..." lines, then "result: ready|blocked".
 # Exit: 0 ready, 3 blocked, 2 usage error. Network: read-only ls-remote and gh queries.
 # No fetch, index write, branch creation, push, or PR mutation.
@@ -25,7 +25,7 @@ finish() {
 }
 usage() {
   printf 'Usage error: %s\n' "$1" >&2
-  printf '%s\n' 'Syntax: /pr [:<base>] [@<remote>] [draft], any order, each at most once.' >&2
+  printf '%s\n' 'Syntax: /pr [:<base>] [@<remote>] [draft] [merges], any order, each at most once.' >&2
   exit 2
 }
 safe_name() {
@@ -36,7 +36,7 @@ safe_name() {
 }
 
 # --- Arguments -------------------------------------------------------------
-base=''; base_given=0; remote_arg=''; remote_given=0; draft=0
+base=''; base_given=0; remote_arg=''; remote_given=0; draft=0; merges=0
 for token in "$@"; do
   case $token in
     :*)
@@ -56,12 +56,17 @@ for token in "$@"; do
       [ "$draft" -eq 0 ] || usage "duplicate draft"
       draft=1
       ;;
+    merges)
+      [ "$merges" -eq 0 ] || usage "duplicate merges"
+      merges=1
+      ;;
     *) usage "unknown token" ;;
   esac
 done
 [ "$base_given" -eq 1 ] || base=main
 out base_branch "$base$( [ "$base_given" -eq 1 ] && printf ' (explicit)' || printf ' (default)')"
 out draft "$( [ "$draft" -eq 1 ] && printf 'requested (new PRs only)' || printf 'no')"
+out merges "$( [ "$merges" -eq 1 ] && printf 'allowed (merge commits permitted in outgoing history)' || printf 'no')"
 
 # --- Checkout --------------------------------------------------------------
 if ! root=$(git_read rev-parse --show-toplevel 2>/dev/null); then
@@ -263,15 +268,20 @@ id_name=$(git_read config --get user.name 2>/dev/null || true)
 out git_identity "${id_name:-<unset>} <${id_email:-unset}>"
 count=$(git_read rev-list --count "$base_ref..HEAD" 2>/dev/null || printf '?')
 out outgoing_commits "$count"
+out outgoing_merges "$(git_read rev-list --merges --count "$base_ref..HEAD" 2>/dev/null || printf '?')"
 offenders=$(git_read log --format='%h%x09%P%x09%ae%x09%an%x09%s' "$base_ref..HEAD" 2>/dev/null \
-  | awk -F'\t' -v email="$id_email" -v name="$id_name" '
+  | awk -F'\t' -v email="$id_email" -v name="$id_name" -v merges="$merges" '
       { reason = ""
-        if (split($2, p, " ") > 1) reason = "merge commit"
+        if (split($2, p, " ") > 1 && merges != 1) reason = "merge commit"
         else if ($3 != email || $4 != name) reason = "author " $4 " <" $3 ">"
         if (reason != "") { n++; if (n <= 20) print $1 " " reason ": " substr($5, 1, 60) } }
       END { if (n > 20) print "... " n - 20 " more" }')
 if [ -n "$offenders" ]; then
-  block "outgoing history has merge commits or other authors (no override):"
+  if printf '%s\n' "$offenders" | grep -vqE '^[^ ]+ merge commit: '; then
+    block "outgoing history has other authors or merge commits (no override for authors):"
+  else
+    block "outgoing history has merge commits; re-run with the merges token to allow them (/pr merges):"
+  fi
   printf '%s\n' "$offenders" | sed 's/^/  - /'
 fi
 if [ "$count" = 0 ] && [ "$dirty" -eq 0 ]; then

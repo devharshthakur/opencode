@@ -1,6 +1,6 @@
 # PR target resolution
 
-Syntax: `/pr [:<base>] [@<remote>] [draft]`. Resolve in this order; every blocker
+Syntax: `/pr [:<base>] [@<remote>] [draft] [merges]`. Resolve in this order; every blocker
 stops before any commit, branch creation, or push, and names the exact fix.
 
 These rules are the specification that `../scripts/pr-target.sh` implements. Agents
@@ -54,7 +54,13 @@ branch name.
 
 Every commit in `<base-ref>..HEAD` must be by the configured Git identity
 (`user.name`/`user.email`) and must not be a merge commit. Otherwise block and
-list the offending commits. No override exists.
+list the offending commits.
+
+The `merges` token waives only the merge-commit check, for repositories that do not
+require linear history. A merge commit must still be by the configured identity, and
+every other check (including the branch-ancestry check) still applies. There is no
+override for other authors. When only merge commits offend, the blocker names
+`/pr merges`.
 
 ## Blocker wording
 
