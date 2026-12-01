@@ -1,6 +1,6 @@
 #!/bin/sh
 # Resolve and check a /pr target without changing anything.
-# Usage: sh pr-target.sh [:<base>] [@<remote>] [draft] [merges]   (checkout as workdir)
+# Usage: sh pr-target.sh [:base=<branch>] [:remote=<name>] [:draft] [:merges]   (checkout as workdir)
 # Output: "key: value" lines, "BLOCKER: ..." lines, then "result: ready|blocked".
 # Exit: 0 ready, 3 blocked, 2 usage error. Network: read-only ls-remote and gh queries.
 # No fetch, index write, branch creation, push, or PR mutation.
@@ -25,7 +25,7 @@ finish() {
 }
 usage() {
   printf 'Usage error: %s\n' "$1" >&2
-  printf '%s\n' 'Syntax: /pr [:<base>] [@<remote>] [draft] [merges], any order, each at most once.' >&2
+  printf '%s\n' 'Syntax: /pr [:base=<branch>] [:remote=<name>] [:draft] [:merges], any order, each at most once.' >&2
   exit 2
 }
 safe_name() {
@@ -39,28 +39,28 @@ safe_name() {
 base=''; base_given=0; remote_arg=''; remote_given=0; draft=0; merges=0
 for token in "$@"; do
   case $token in
-    :*)
-      [ "$base_given" -eq 0 ] || usage "duplicate :<base>"
-      base=${token#:}; base_given=1
-      [ -n "$base" ] || usage "empty :<base>"
+    :base=*)
+      [ "$base_given" -eq 0 ] || usage "duplicate :base"
+      base=${token#:base=}; base_given=1
+      [ -n "$base" ] || usage "empty :base"
       safe_name "$base" && git check-ref-format --branch "$base" >/dev/null 2>&1 \
         || usage "invalid base branch name"
       ;;
-    @*)
-      [ "$remote_given" -eq 0 ] || usage "duplicate @<remote>"
-      remote_arg=${token#@}; remote_given=1
-      [ -n "$remote_arg" ] || usage "empty @<remote>"
+    :remote=*)
+      [ "$remote_given" -eq 0 ] || usage "duplicate :remote"
+      remote_arg=${token#:remote=}; remote_given=1
+      [ -n "$remote_arg" ] || usage "empty :remote"
       safe_name "$remote_arg" || usage "invalid remote name"
       ;;
-    draft)
-      [ "$draft" -eq 0 ] || usage "duplicate draft"
+    :draft)
+      [ "$draft" -eq 0 ] || usage "duplicate :draft"
       draft=1
       ;;
-    merges)
-      [ "$merges" -eq 0 ] || usage "duplicate merges"
+    :merges)
+      [ "$merges" -eq 0 ] || usage "duplicate :merges"
       merges=1
       ;;
-    *) usage "unknown token" ;;
+    *) usage "unknown argument" ;;
   esac
 done
 [ "$base_given" -eq 1 ] || base=main
@@ -205,7 +205,7 @@ if [ -z "$remote_base_sha" ]; then
   else
     default=$(git_read ls-remote --symref "$base_remote" HEAD 2>/dev/null \
       | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2; exit }')
-    block "remote '$base_remote' has no 'main' branch; default branch is '${default:-unknown}'. Re-run /pr :${default:-<branch>}"
+    block "remote '$base_remote' has no 'main' branch; default branch is '${default:-unknown}'. Re-run /pr :base=${default:-<branch>}"
   fi
   finish
 fi
@@ -256,7 +256,7 @@ fi
 if [ -n "$candidates" ]; then
   nearest=$(printf '%s\n' "$candidates" | awk 'NR == 1 { print $2 }')
   names=$(printf '%s\n' "$candidates" | awk '{ printf "%s%s", sep, $2; sep = ", " }')
-  block "'$branch' descends from branches not merged into $base_remote/$base ($names); nearest candidate parent '$nearest'. Re-run /pr :$nearest if that is the intended base"
+  block "'$branch' descends from branches not merged into $base_remote/$base ($names); nearest candidate parent '$nearest'. Re-run /pr :base=$nearest if that is the intended base"
   action=blocked
 fi
 out head_action "$action"
@@ -280,7 +280,7 @@ if [ -n "$offenders" ]; then
   if printf '%s\n' "$offenders" | grep -vqE '^[^ ]+ merge commit: '; then
     block "outgoing history has other authors or merge commits (no override for authors):"
   else
-    block "outgoing history has merge commits; re-run with the merges token to allow them (/pr merges):"
+    block "outgoing history has merge commits; re-run with the :merges argument to allow them (/pr :merges):"
   fi
   printf '%s\n' "$offenders" | sed 's/^/  - /'
 fi

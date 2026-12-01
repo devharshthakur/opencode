@@ -12,12 +12,12 @@ is how to use it in your day-to-day work.
 | Design a feature, API, or architecture before building | `dev` | `/discuss Design auth for our web app` |
 | Make a tiny, obvious edit | `dev` | `/quick Fix the typo in the login button label` |
 | Build a feature or refactor safely | `dev` | `/plan Add pagination to the users API` |
-| Build a feature on a separate branch or worktree | `dev` | `/plan:branch ...` or `/plan:worktree ...` |
+| Build a feature on a separate branch or worktree | `dev` | `/plan :branch ...` or `/plan :worktree ...` |
 | Debug a bug without messing up your working tree | `dev` | `/fix Checkout fails when cart has a discount code` |
-| Find bugs, security issues, or cleanup opportunities | `dev` | `/improve quick` or `/improve security` |
+| Find bugs, security issues, or cleanup opportunities | `dev` | `/improve :quick` or `/improve :security` |
 | Delegate a multi-step build to subagents | `dev` | `/use:worker` (or `@worker`) |
 | Create clean local commits | `dev` | `/commit` |
-| Push and open a GitHub pull request | `dev` | `/pr`, `/pr draft`, or `/pr :dev @upstream` |
+| Push and open a GitHub pull request | `dev` | `/pr`, `/pr :draft`, or `/pr :base=dev :remote=upstream` |
 
 ## Walkthrough: your first real task
 
@@ -69,8 +69,8 @@ When the plan looks right, reply in plain text:
 approve r1
 ```
 
-Or run `/approve` when exactly one plan is pending. Reply `approve r1 brief` (or
-`/approve brief`) instead to approve and receive a compact execution brief:
+Or run `/approve` when exactly one plan is pending. Reply `approve r1 :brief` (or
+`/approve :brief`) instead to approve and receive a compact execution brief:
 compact the session, switch to a cheaper model, and tell it to execute the brief.
 
 Now the agent works through the steps one by one, runs the checks listed in the plan,
@@ -79,7 +79,7 @@ local and uncommitted so you can inspect them freely.
 
 > [!TIP]
 > Want to keep your current branch clean while trying something larger? Use
-> `/plan:branch <task>` to work on a new local branch, or `/plan:worktree <task>` to
+> `/plan :branch <task>` to work on a new local branch, or `/plan :worktree <task>` to
 > work in a separate worktree directory.
 
 ### 5. Ship when you are ready
@@ -89,10 +89,10 @@ Once you are happy with the local changes, choose how you want to deliver them:
 - Run **`/commit`** to review proposed commit messages, file counts, and groupings in a table before
   anything is staged or committed. Reply `approve c1` (or run `/approve`) to create the
   series; any change to the grouping or messages gets a new ID, such as `c2`.
-- Run **`/pr`** (or **`/pr draft`**) when you want to commit changes, push the
+- Run **`/pr`** (or **`/pr :draft`**) when you want to commit changes, push the
   branch, and open or update a GitHub pull request into `main`. The agent never offers
-  this for you. Use `:<branch>` for another base and `@<remote>` to target another
-  repository, such as `@upstream` from a fork.
+  this for you. Use `:base=<branch>` for another base and `:remote=<name>` to target another
+  repository, such as `:remote=upstream` from a fork.
 
 ## Everyday patterns
 
@@ -113,11 +113,11 @@ proves the root cause, it gives you a normal repair plan to approve.
 Want a second pair of eyes on a repo or folder? Run a focused audit:
 
 ```text
-/improve quick
+/improve :quick
 ```
 
-Add an optional scope to narrow it: focus keywords like `/improve bugs` or
-`/improve security dx`, paths like `/improve src/api/ src/auth.ts`, or a
+Add an optional scope to narrow it: `:` arguments for depth and focus like `/improve :bugs` or
+`/improve :security :dx`, paths like `/improve src/api/ src/auth.ts`, or a
 description like `/improve error handling in the checkout flow`. Audits never edit files automatically. Pick the findings you care
 about, and the agent will turn them into an approval plan.
 

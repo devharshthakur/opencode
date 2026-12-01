@@ -8,7 +8,7 @@ the job and follow its built-in checkpoints.
 
 Each slash command lives in `commands/`. Commands with a skill marker—such as `/plan`
 or `/fix`—use the `command-skills.ts` plugin to attach their matching skill from
-`skills/`. A marker can list several skills; `/plan*`, `/discuss`, `/approve`, `/quick`, and `/fix*` also attach
+`skills/`. A marker can list several skills; `/plan`, `/discuss`, `/approve`, `/quick`, and `/fix*` also attach
 `ponytail` (smallest complete change).
 
 Commands **select a workflow** and its authorization rules. Your arguments narrow
@@ -33,8 +33,8 @@ but still respects Git, commit, and safety limits.
 | Command | Where changes happen | Best for |
 | :--- | :--- | :--- |
 | `/plan <task>` | Current checkout | Most features and refactors |
-| `/plan:branch <task>` | New local feature branch | Keeping work off your current branch |
-| `/plan:worktree <task>` | Separate local Git worktree | Leaving your current checkout untouched |
+| `/plan :branch <task>` | New local feature branch | Keeping work off your current branch |
+| `/plan :worktree <task>` | Separate local Git worktree | Leaving your current checkout untouched |
 | `/setup <sources...>` | Current checkout | Adapting a library/tool setup from docs or URLs |
 | `/create:skill <idea>` | Current checkout | Designing and adding a project-local skill |
 
@@ -44,7 +44,7 @@ presents a numbered plan (for example, `Revision: r1`). **No files are edited, n
 packages are installed, and Git is not mutated until you reply `approve r1`** or run
 `/approve` (or give another direct approval).
 
-All `/plan*` variants start from local `HEAD` by default and leave your changes
+`/plan` with or without an argument starts from local `HEAD` by default and leave your changes
 uncommitted when done.
 
 ### 3. Debugging and codebase audits
@@ -53,7 +53,7 @@ uncommitted when done.
 | :--- | :--- |
 | `/fix <issue>` | Investigates a bug safely, proves the cause, and proposes a repair plan |
 | `/fix:quick <issue>` | Repairs a small, well-defined issue directly |
-| `/improve [scope]` | Runs a read-only audit and prioritizes findings; an optional scope limits it to focus areas, paths, or a described concern |
+| `/improve [:depth] [:focus...] [scope]` | Runs a read-only audit and prioritizes findings; `:` arguments set depth and focus, and an optional scope limits it to paths or a described concern |
 
 Use `/fix:quick` for an obvious, scoped repair, such as a deprecated API at a
 specified line. It checks the issue, consults current documentation when relevant,
@@ -93,7 +93,7 @@ authorizes commits or pushes.
 | :--- | :--- | :--- |
 | `/commit [scope]` | Proposes clean, grouped commit messages and file counts in a required table | Waits for `approve c1` (or `/approve`) before staging or committing |
 | `/commit:auto [scope]` | Creates scoped local commits directly | Running the command authorizes local commits (still stops for secrets or unclear scope) |
-| `/pr [:<base>] [@<remote>] [draft] [merges]` | Commits changes, pushes, and opens or updates a GitHub PR (`:dev` sets the base branch, `@upstream` targets another remote's repo) | Running the command authorizes the PR flow |
+| `/pr [:base=<branch>] [:remote=<name>] [:draft] [:merges]` | Commits changes, pushes, and opens or updates a GitHub PR (`:base=dev` sets the base branch, `:remote=upstream` targets another remote's repo) | Running the command authorizes the PR flow |
 
 `/approve` sends your approval reply for the single pending plan or commit gate. Gates
 end with `Gate: plan r<N>` or `Gate: commit c<N>`. Bare `/approve` works only when exactly

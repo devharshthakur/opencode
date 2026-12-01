@@ -25,7 +25,7 @@ When you run a command such as `/plan Add dark mode`, OpenCode loads the command
 from `commands/`, attaches its matching skill from `skills/` via the
 `command-skills.ts` plugin, and runs the workflow using your active primary agent
 (`dev`) and your chosen model. A marker may attach several skills: the `ponytail`
-skill (smallest complete change) rides on the `/plan*`, `/discuss`, `/approve`, `/quick`, and
+skill (smallest complete change) rides on the `/plan`, `/discuss`, `/approve`, `/quick`, and
 `/fix*` commands.
 
 ## Primary agents: `dev` and `chat`
@@ -106,7 +106,7 @@ For the full handoff lifecycle and rules, see [Workers](./workers.md).
   have access to the listed models.
 - **Tiered models:** Plan with a heavy model, execute with a cheap one. Either run
   `/use:worker`, or switch the session model with `/models` and tell the new model to
-  execute the approved plan. Reply `approve r<N> brief` to get a compact execution
+  execute the approved plan. Reply `approve r<N> :brief` to get a compact execution
   brief first; compact, switch, then ask the new model to run it.
 - **Questions:** Agents ask through OpenCode's `question` tool. When a question or
   option is too long for the TUI, they ask in plain Markdown instead (`Q1 B, Q2 A`).

@@ -51,7 +51,7 @@ Ponytail minimizes how that fix is written, never whether it happens.
 
 Challenge any part of the request the need does not justify, then route by phase:
 
-- Planning (`/plan*`, before approval): raise it as a clarification question with the
+- Planning (`/plan`, before approval): raise it as a clarification question with the
   smaller option recommended. The plan skill owns how questions are asked.
 - Design (`/discuss`): raise it as a design-decision question with the smaller option
   recommended. The discuss skill owns the flow.

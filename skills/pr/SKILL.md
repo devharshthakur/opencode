@@ -25,7 +25,7 @@ create, update, custom-target, and draft delivery. Resolve the target with the
    existing index. Secrets or staged changes outside the delivery scope block delivery.
 3. Run the target resolver once with the shell tool, checkout as workdir, passing
    each `/pr` argument as a separate single-quoted word:
-   `sh <pr-base>/scripts/pr-target.sh [':<base>'] ['@<remote>'] ['draft']`, where
+   `sh <pr-base>/scripts/pr-target.sh [':base=<branch>'] [':remote=<name>'] [':draft'] [':merges']`, where
    `<pr-base>` is this skill's base directory. It is a trusted read-only helper:
    run it, do not read it. It implements the [target rules](references/targets.md):
    argument syntax, push-remote and base resolution, GitHub hosting without
@@ -39,9 +39,9 @@ create, update, custom-target, and draft delivery. Resolve the target with the
      ref, then rerun the resolver once.
    - Exit `0` (`result: ready`): use its `key: value` facts as the resolved
      target record. Do not re-derive them with separate Git or `gh` calls.
-4. Record the invocation text, checkout, explicit tokens, resolved repositories
+4. Record the invocation text, checkout, explicit arguments, resolved repositories
    and branches, `head_action`, `gh_head_arg`, and `existing_pr`. Reuse a single
-   matching open PR; existing PRs retain their base/draft state unless a token
+   matching open PR; existing PRs retain their base/draft state unless an argument
    explicitly changes it. Consult current official Git and GitHub CLI documentation
    only for commands the resolver does not run: branch creation, push, label
    creation, and `gh pr create/edit/view`.
@@ -68,7 +68,7 @@ create, update, custom-target, and draft delivery. Resolve the target with the
    commits, rerun the resolver with the same arguments; it must report
    `result: ready`, `head_action: reuse`, and the final `existing_pr`. Its
    outgoing-history check covers merge commits and authors other than the
-   configured Git identity. The `merges` token waives only the merge-commit check;
+   configured Git identity. The `:merges` argument waives only the merge-commit check;
    there is no override for authors. Review the complete outgoing
    diff relative to the verified base ref yourself: secrets or an empty diff
    block publication.

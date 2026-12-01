@@ -1,6 +1,6 @@
 # Shared planning procedure
 
-Use for `/plan*` and `/setup`. Stay in `dev` with the selected agent and model. The user may also ask for the optional `planner` subagent: send it a bounded brief, then ask the user its open questions yourself.
+Use for `/plan` and `/setup`. Stay in `dev` with the selected agent and model. The user may also ask for the optional `planner` subagent: send it a bounded brief, then ask the user its open questions yourself.
 If invoked in `chat`, ask the user to select `dev`; do not switch for them.
 Read narrowly. Use [bounded exploration](exploration.md) only when delegation
 would avoid substantial reading in the parent.

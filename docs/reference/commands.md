@@ -3,6 +3,28 @@
 Commands select a workflow and its authorization rules. Arguments narrow scope;
 they do not broaden authority.
 
+## Command arguments
+
+A leading word that starts with `:` is an argument: `:name` or `:key=value`. It
+selects a variant of the command's own workflow. Everything after the arguments is
+your prompt (task, scope, issue, gate ID). A word without `:` is never an argument,
+and a `:x` after the first non-argument word is prompt text. Unknown or duplicate
+arguments, empty values, and conflicting pairs stop the command and list the valid
+ones. A command that lists no arguments rejects any leading `:x`. Arguments never add
+authority. OpenCode passes the input through unchanged, so the agent applies this
+rule from `AGENTS.md`; it is not enforced by the runtime, and the TUI does not
+autocomplete arguments.
+
+| Command | Arguments |
+| :--- | :--- |
+| `/plan` | `:branch`, `:worktree` (at most one) |
+| `/improve` | Depth `:quick`, `:standard`, `:deep` (at most one); focus `:all`, `:bugs`, `:security`, `:perf`, `:tests`, `:debt`, `:deps`, `:dx`, `:docs`, `:next` |
+| `/approve` | `:brief` |
+| `/pr` | `:base=<branch>`, `:remote=<name>`, `:draft`, `:merges` |
+
+Workflows with different authority stay separate commands: `/fix:quick`,
+`/commit:auto`, `/use:worker`, `/create:skill`.
+
 ## Ask, plan, and build
 
 | Command | Purpose | Writes |
@@ -16,7 +38,7 @@ they do not broaden authority.
 
 Commands pre-fill read-only, local-only context through fixed `!` blocks that never include your arguments, so agents start from complete facts instead of spending tool calls on discovery:
 
-- `/plan*`, `/setup`, `/fix`: Git status and recent log.
+- `/plan`, `/setup`, `/fix`: Git status and recent log.
 - `/commit*`: `preflight.sh` output (branch, every untracked file, staged/unstaged statistics) and `conventions.sh` output (recent commit subjects, commit-convention files).
 - `/pr`: `preflight.sh` output and recent commits. The agent then runs `pr-target.sh` once with your arguments quoted; it resolves remotes, base, head branch action, author/merge checks, `gh` auth, and existing PRs without mutating anything.
 - `/improve`, `/setup`: `recon.py` project inventory (instructions, manifests, package managers, scripts, task targets, CI, tooling).
@@ -29,12 +51,12 @@ revision in a later `/plan` to treat the design's decisions as settled.
 `/plan` uses local `HEAD` as the base and keeps delivery local and uncommitted.
 Planning does not edit files, install dependencies, or mutate Git.
 
-## Isolation variants
+## Isolation arguments
 
 | Command | Isolation |
 | :--- | :--- |
-| `/plan:branch` | Local feature branch only; no worktrees |
-| `/plan:worktree` | Separate local worktree; original checkout preserved |
+| `/plan :branch` | Local feature branch only; no worktrees |
+| `/plan :worktree` | Separate local worktree; original checkout preserved |
 
 Both keep the current model and require the same revisioned plan approval.
 
@@ -44,12 +66,12 @@ Both keep the current model and require the same revisioned plan approval.
 | :--- | :--- |
 | `/fix <issue>` | Diagnose in disposable storage and propose an evidence-backed repair |
 | `/fix:quick <issue>` | Repair a small, well-defined issue directly |
-| `/improve [scope]` | Standard audit across all areas, or only the given scope |
+| `/improve [:depth] [:focus...] [scope]` | Standard audit across all areas, or only the given depth, focus, and scope |
 
-The optional scope accepts any mix of a depth (`quick`, `standard`, `deep`), focus
-keywords (`bugs`, `security`, `perf`, `tests`, `debt`, `deps`, `dx`, `docs`,
-`next`), files, folders, globs, or a prose description. With a scope, the audit
-covers only that scope. Examples: `/improve dx`, `/improve deep server/`,
+Arguments set a depth (`:quick`, `:standard`, `:deep`) and focus (`:bugs`, `:security`,
+`:perf`, `:tests`, `:debt`, `:deps`, `:dx`, `:docs`, `:next`, `:all`). The scope after them
+is any mix of files, folders, globs, or a prose description. With a scope, the audit
+covers only that scope. Examples: `/improve :dx`, `/improve :deep server/`,
 `/improve src/auth.ts`, `/improve slow startup in the CLI`.
 
 Run `/improve` in `dev`. Audits are read-only and leave files unchanged. Selecting
@@ -73,7 +95,7 @@ not use `/fix`'s disposable-diagnosis workflow or authorize commits or publishin
 | :--- | :--- | :--- |
 | `/commit [scope]` | Propose coherent local commits | `approve c<N>` or `/approve` before staging or committing |
 | `/commit:auto [scope]` | Create coherent local commits | Invocation authorizes scoped local commits |
-| `/pr [:<base>] [@<remote>] [draft] [merges]` | Commit changes, push, and create or update a PR | Invocation authorizes the PR flow |
+| `/pr [:base=<branch>] [:remote=<name>] [:draft] [:merges]` | Commit changes, push, and create or update a PR | Invocation authorizes the PR flow |
 
 `/commit` always shows the planned series as a table (ID, Type, Subject, Body, Files) before it acts.
 `/commit:auto` still stops for secrets, unclear ownership, or staged changes outside
@@ -82,35 +104,35 @@ suggests one. It never force-pushes, merges, deploys, or closes issues.
 
 ### `/pr` targets
 
-| Token | Meaning |
+| Argument | Meaning |
 | :--- | :--- |
-| `:<base>` | Base branch. Default `main`; if the target repo has no `main`, `/pr` blocks and names the real default. |
-| `@<remote>` | Git remote whose repository receives the PR. Default: the push remote's repository, so a fork's parent is never targeted implicitly. |
-| `draft` | Open a new PR as a draft. |
-| `merges` | Allow merge commits in the outgoing history (default: blocked). Other checks still apply. |
+| `:base=<branch>` | Base branch. Default `main`; if the target repo has no `main`, `/pr` blocks and names the real default. |
+| `:remote=<name>` | Git remote whose repository receives the PR. Default: the push remote's repository, so a fork's parent is never targeted implicitly. |
+| `:draft` | Open a new PR as a draft. |
+| `:merges` | Allow merge commits in the outgoing history (default: blocked). Other checks still apply. |
 
-Tokens may appear in any order, each at most once. Examples: `/pr` (feature branch
-to `main`), `/pr :dev` (stacked PR), `/pr @upstream` (fork to upstream `main`),
-`/pr :dev @upstream draft`, `/pr merges` (branch that merged the base in).
+Arguments may appear in any order, each at most once. Examples: `/pr` (feature branch
+to `main`), `/pr :base=dev` (stacked PR), `/pr :remote=upstream` (fork to upstream `main`),
+`/pr :base=dev :remote=upstream :draft`, `/pr :merges` (branch that merged the base in).
 
 On `main`, `/pr` creates a `feat/` or `fix/` branch from local HEAD. On another
 branch it reuses the branch only if it branched from the base; otherwise it blocks
-and names the likely parent (for example, "re-run `/pr :dev`"). Scope is all
+and names the likely parent (for example, "re-run `/pr :base=dev`"). Scope is all
 uncommitted changes plus commits ahead of the base. `/pr` blocks on secrets, merge
-commits (unless `merges` is given), and commits by another author. It never creates a fork.
+commits (unless `:merges` is given), and commits by another author. It never creates a fork.
 
 ## Approvals
 
 | Command | Purpose |
 | :--- | :--- |
-| `/approve [id] [brief]` | Send your approval reply for the single pending plan or commit gate |
+| `/approve [:brief] [id]` | Send your approval reply for the single pending plan or commit gate |
 
 Plan and `/commit` gates end with `Gate: <kind> <id>`: `r<N>` for plans, `c<N>` for
 commit series. Reply `approve <id>` or run `/approve`. Bare `/approve` works only when
 exactly one gate is pending and it is in the last assistant message with no changes
 requested since. A stale, unknown, or mismatched ID authorizes nothing. The agent
 states `Approved: <kind> <id>` and re-verifies scope before acting; changed scope
-re-presents the gate with the next ID. `brief` applies to plan gates only. `/commit:auto`
+re-presents the gate with the next ID. `:brief` applies to plan gates only. `/commit:auto`
 and `/pr` do not use gates. Approval is instruction-driven, not a runtime
 hook.
 
@@ -133,7 +155,7 @@ authoritative; these are the primary dependencies:
 | Commands | Skill |
 | :--- | :--- |
 | `/ask`, `/quick`, `/fix:quick` | None |
-| `/plan*` | `plan` |
+| `/plan` | `plan` |
 | `/discuss` | `discuss` |
 | `/setup` | `setup` |
 | `/fix` | `fix` |

@@ -18,6 +18,16 @@
 - Report results and actual checks concisely, including blocked or unrun proof and retained resources. Redact secrets. Stop when acceptance is proved or an exact blocker remains.
 - Never propose, offer, or hint at a pull request, and never publish one on your own. PR delivery happens only when the user explicitly invokes `/pr`.
 
+## Command arguments
+
+This section is the single rule for how slash commands separate arguments from user input.
+
+- Arguments are the leading whitespace-separated words that start with `:`, written `:name` or `:key=value`. They select a variant of the command's own workflow. The rest of the input is the user's prompt (task, scope, issue, gate ID), never an argument, even if it contains words that match an argument name.
+- Parse arguments only before the first word that does not start with `:`. A later `:x` is prompt text. A plain reply like `approve r1 :brief` is not a slash command; it follows its own skill.
+- Each command file lists the arguments it accepts, once. Reject an unknown or duplicate argument, a missing or empty value, and a conflicting pair: take no action and list the valid arguments. A command that lists none rejects any leading `:x`.
+- Arguments choose behavior within granted authority. They never add approval, isolation, staging, commits, publishing, or worker authority beyond what the command already grants.
+- Separate commands remain for workflows with different authority (`/fix:quick`, `/commit:auto`, `/use:worker`, `/create:skill`).
+
 ## Question style
 
 This section is the single rule for every question to the user, in every agent and workflow.

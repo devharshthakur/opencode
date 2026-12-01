@@ -10,7 +10,7 @@ description: "Use for approved-plan execution or an assigned worker phase: verif
 This section is the single definition of worker authority; other files link here.
 
 The current session owns and executes ordinary tasks with its selected model, for
-every command including `/plan*`, `/fix*`, and `/setup`. Bounded `explore`
+every command including `/plan`, `/fix*`, and `/setup`. Bounded `explore`
 discovery and read-only `verify` reviews need no opt-in; splitting implementation
 across children is implementation dispatch, not discovery.
 

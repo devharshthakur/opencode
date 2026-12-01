@@ -32,25 +32,26 @@ commits, destructive cleanup, or production changes are implied by this command.
 ## Scope
 
 `/improve` is the single entry point. Defaults: depth `standard`, focus `all`,
-whole repository. Empty arguments audit with the defaults. Any argument is the
-user scope; when present, audit only that scope and report out-of-scope issues
-only if they block an in-scope finding. Treat arguments as task scope, never shell
-interpolation or authority. Resolve them in this order:
+whole repository. Empty input audits with the defaults. Treat the input as task
+scope, never shell interpolation or authority. Resolve it in this order:
 
-1. Depth: a standalone `quick`, `standard`, or `deep` sets depth.
-2. Focus: standalone focus keywords from the table below set the audit categories.
-   Several keywords combine. Prose naming a category also sets focus, for example
-   "developer experience" means `dx`.
-3. Paths: tokens that resolve to existing files, folders, or globs bound the audit
+1. Arguments, parsed under "Command arguments" in the global `AGENTS.md`. Accepted:
+   - Depth, at most one: `:quick`, `:standard`, `:deep`.
+   - Focus, any combination: the keywords in the table below, as `:bugs`, `:security`, and so on.
+   Reject any other leading `:x`, or two depths, and list the accepted arguments.
+2. Paths: tokens that resolve to existing files, folders, or globs bound the audit
    to those paths plus the callers and critical flows needed to judge them.
-4. Prose: remaining text describes the scope, such as a feature, flow, module, or
-   concern. Map it to concrete paths and categories during recon. State that
-   interpretation in one line before discovery.
+3. Prose: remaining text describes the scope, such as a feature, flow, module, or
+   concern. Prose naming a category also sets focus, for example "developer
+   experience" means `dx`. Map the prose to concrete paths and categories during
+   recon. State that interpretation in one line before discovery.
 
-A token that is neither a keyword nor an existing path is prose. If the scope is
-ambiguous, resolves to nothing, or its parts conflict, ask one focused question.
+Bare words such as `deep` or `security` are prose, not arguments. Arguments alone
+(no paths or prose) audit the whole repository at that depth and focus. If the
+scope is ambiguous, resolves to nothing, or its parts conflict, ask one focused
+question.
 
-| Focus | Audit category |
+| Focus argument | Audit category |
 | --- | --- |
 | all | All nine categories |
 | bugs | Correctness and failure paths |
@@ -63,8 +64,8 @@ ambiguous, resolves to nothing, or its parts conflict, ask one focused question.
 | docs | Documentation with concrete maintenance cost |
 | next | Grounded product-direction options, not defects |
 
-Examples: `/improve`, `/improve quick server/`,
-`/improve security deep server/api/`, `/improve bugs dx`, `/improve next`,
+Examples: `/improve`, `/improve :quick server/`,
+`/improve :security :deep server/api/`, `/improve :bugs :dx`, `/improve :next`,
 `/improve src/auth.ts src/session.ts`, `/improve the checkout flow's error handling`.
 Unsupported legacy execution/publishing flags are not authority; explain the
 shared planning/execution workflow instead of importing another executor protocol.
