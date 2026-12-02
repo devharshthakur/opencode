@@ -1,6 +1,5 @@
 ---
 description: Plan with the current model; approval implements locally (:branch or :worktree to isolate)
-model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 

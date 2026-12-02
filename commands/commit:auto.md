@@ -1,5 +1,6 @@
 ---
 description: Explicitly authorize small coherent local commits without routine confirmation
+model: opencode-go/deepseek-v4.1-flash#high
 subagent: false
 ---
 
