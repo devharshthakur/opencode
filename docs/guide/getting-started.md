@@ -62,11 +62,13 @@ export CONTEXT7_API_KEY="..."
 Use environment references in tracked config. Never print or commit secrets. Local
 `opencode.jsonc` and `service.json` are Git-ignored.
 
-The Caveman writing style is optional. Its plugin attaches the `caveman` skill only
-when that skill is installed and discoverable. The plugin does not install it.
+The Caveman writing style ships as a compact `skills/caveman` skill, which overrides
+any `~/.agents/skills/caveman` copy. The `skill-attach.ts` plugin pins it in every session, so
+it survives compaction. Start a message with "stop caveman" or "normal mode" to turn it
+off for that session, and "caveman mode" to turn it back on; delete the skill to turn
+it off everywhere.
 
-The `ponytail` skill ships with this setup. Command markers attach it to `/plan`,
-`/discuss`, `/approve`, `/quick`, and `/fix*`: it favors the smallest complete change, challenges
+The `ponytail` skill ships with this setup and is pinned in every session: it favors the smallest complete change, challenges
 unjustified scope during planning, and keeps bug repairs at the root cause.
 
 ## Verify in the TUI

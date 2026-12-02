@@ -27,18 +27,24 @@ may differ from the session model.
 | `verify` | Independently review actual approved changes | Read-only; no shell, edits, tests, or delegation |
 | `planner` | Optional heavy-model planning draft; used only on request | Read-only; no shell, edits, questions, or delegation |
 
-`explore` and `verify` report evidence but do not change files. `implement` returns a
+`explore` and `verify` report evidence but do not change files. Each subagent's
+result format is in its own agent file, so it starts work without loading a skill;
+`explore` is capped at 25 steps. `implement` returns a
 self-contained result for the parent to accept. `ui` follows existing design
 conventions and handles visual implementation.
 
 ## Model assignments
 
-Models are assigned only in `opencode.jsonc` under `agents.<id>.model`; no agent file
-pins one. The tracked template is `opencode.sample.jsonc`.
+Models are assigned in `opencode.jsonc` under `agents.<id>.model`; no agent file
+pins one. `/plan`, `/fix`, `/improve`, and `/discuss` pin
+`opencode-go/deepseek-v4.1-flash#max` in their command `model` field, which overrides
+the session model for those commands. The tracked template is `opencode.sample.jsonc`.
 
 | Agent | Model |
 | :--- | :--- |
-| `dev`, `chat`, `implement`, `compaction`, `title`, `summary` | `opencode-go/deepseek-v4.1-flash#max` |
+| `dev`, `chat` | `opencode-go/deepseek-v4.1-flash#high` |
+| `implement`, `compaction` | `opencode-go/deepseek-v4.1-flash#max` |
+| `title`, `summary` | `opencode-go/deepseek-v4.1-flash#low` |
 | `verify`, `ui` | `opencode-go/gpt-6-luna#high` |
 | `planner` | `opencode-go/kimi-k3.1-pro#high` |
 | `explore` | `opencode-go/muse-spark-1.3-contributor#high` |

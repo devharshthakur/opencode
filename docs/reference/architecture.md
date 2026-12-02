@@ -30,12 +30,11 @@ directories may need an explicit reload or service restart.
 
 | Plugin | Behavior |
 | :--- | :--- |
-| `caveman-auto.ts` | Attaches the installed `caveman` skill once per session or compaction cycle, persists attachment state, and requests compaction near 180k context tokens |
-| `command-skills.ts` | Reads a trailing `<!-- opencode:skill <id> [<id>...] -->` marker, attaches each listed skill once per compaction cycle, and removes the marker. `ponytail` rides on the plan, discuss, approve, quick, and fix command markers |
+| `skill-attach.ts` | Pins skills as session instruction entries (`skill.<id>`), which compaction does not remove. Pins `caveman` and `ponytail` on a session's first prompt. A trailing `<!-- opencode:skill [<id>...] -->` command marker replaces the previous command's skills (an empty marker clears them) and is stripped. A message starting with "stop caveman"/"normal mode" unpins caveman; "caveman mode"/`/caveman` pins it again. After each compaction it restores missing pins, and its compaction hook asks the summary to list skills loaded through the `skill` tool. Also requests compaction near 180k context tokens. The entries are the only state (the switch is a `caveman-mode` entry), because several plugin instances can serve one session |
 | `english-output.ts` | Adds the English-output instruction to model requests, titles, and compaction without duplicate injection |
 
 The skill plugins no-op when a skill is missing and log failures. Remove a plugin
-file to disable it. Plugins use the pinned `@opencode/plugin@2.3.2` SDK.
+file to disable it. Plugins use the pinned `@opencode/plugin@2.4.3` SDK.
 
 ## Documentation site
 
@@ -67,8 +66,11 @@ source in the repository settings. Documentation links to repository files outsi
 ## Shared workflow policy
 
 The primary session owns approval, scope, evidence assessment, and acceptance.
-Shared skills define execution, approval handoff, Markdown handoffs, verification,
-cleanup, and completion reporting.
+The hidden `shared/workflow` skill defines worker authority, approval gates,
+execution, task tests, resource cleanup, and reporting, each rule once.
+`shared/agent-handoff` is the parent-side contract for subagent briefs, result
+acceptance, and diff-based verification; each subagent's prompt defines its own
+result format, so subagents start work without loading a skill.
 
 `/plan` and `/setup` attach separate skills and share the
 [planning procedure](https://github.com/devharshthakur/opencode/blob/main/skills/shared/planning.md).
@@ -77,6 +79,8 @@ Command and skill files are authoritative; this page is an overview.
 ## Maintenance
 
 - Use a fresh session to validate agent, permission, or skill changes.
+- Keep `AGENTS.md` to rules every agent needs; put `dev`-only rules in `agents/dev.md`
+  and workflow rules in `shared/workflow`. They are sent with requests, so size matters.
 - Check the `agents` models in your config and the agent permission profiles before relying on them.
 - Static checks do not prove live permissions, model behavior, or plugin behavior.
 - This repository has no permanent test suite. Run `git diff --check` for whitespace

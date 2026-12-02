@@ -5,8 +5,10 @@ boundaries, and user limits still apply. Command files and skill files are the
 authoritative references.
 
 Skills load at their trigger, at a command-declared stage, or on explicit request.
-Several workflow skills set `opencode/autoinvoke: false` so a command must attach them
-deliberately.
+Workflow, shared, tool, and Chrome DevTools skills set `opencode/autoinvoke: false`
+so they stay out of the per-step skill list (saving input tokens). Commands attach
+workflow skills; others load by exact ID, and `agents/dev.md` names the hidden domain
+skills. Only `caveman` and the method skills are advertised.
 
 ## Workflow skills
 
@@ -19,7 +21,7 @@ deliberately.
 | `git-isolation` | Prepare explicitly approved local branch or worktree isolation |
 | `codebase-improve` | Audit a codebase, prioritize findings, then plan selected work |
 | `setup` | Adapt a documented setup to the current project and plan it |
-| `ponytail` | Smallest complete change with phase-routed scope challenge; root-cause fixes for `/fix*` |
+| `ponytail` | Smallest complete change with phase-routed scope challenge; root-cause fixes for `/fix*`. Pinned in every session |
 
 These skills define investigation and approval flow. They do not grant implementation
 authority on their own.
@@ -41,7 +43,7 @@ call by call. Agents run them per their skill's usage contract without reading t
 
 | Script | Used by | Output |
 | :--- | :--- | :--- |
-| `git-isolation/scripts/preflight.sh` | `/commit*`, `/pr`, execution, isolation, `/fix` | Branch, HEAD, status with every untracked file, diff statistics, worktrees |
+| `git-isolation/scripts/preflight.sh` | `/commit*`, `/pr`, `workflow` execution, isolation, `/fix` | Branch, HEAD, status with every untracked file, diff statistics, worktrees |
 | `commit/scripts/conventions.sh` | `/commit*`, commits inside `/pr` | Recent commit subjects and commit-convention files |
 | `pr/scripts/pr-target.sh` | `/pr` | Resolved PR target facts, `BLOCKER:` lines, `result: ready\|blocked` (exit 0/3; 2 for bad arguments) |
 | `codebase-improve/scripts/recon.py` | `/improve`, `/setup` | Bounded project inventory; never opens env or credential files |
@@ -53,12 +55,10 @@ call by call. Agents run them per their skill's usage contract without reading t
 
 | Skill | Purpose |
 | :--- | :--- |
-| `shared/execution` | Verify authority and checkout, execute one Todo, validate, review the diff |
-| `shared/approval-handoff` | Define approval gates (`approve r<N>`, `approve c<N>`, `/approve`), record state, dispatch authorized workers |
-| `shared/agent-handoff` | Prepare and reconcile explore, implement, ui, and verify Markdown handoffs |
-| `shared/verification` | Selective read-only review with before/after evidence and freshness |
-| `shared/cleanup` | Track disposable resources and verify teardown during success or failure |
-| `shared/reporting` | Report acceptance evidence, checks, limitations, and cleanup |
+| `shared/workflow` | Worker authority, approval gates (`approve r<N>`, `approve c<N>`, `/approve`, `:brief`), approved execution, task tests, resource cleanup, completion reports |
+| `shared/agent-handoff` | Parent-side subagent briefs, result acceptance, diff-based `verify` reviews, continuations |
+
+`shared/planning.md` is the planning procedure shared by `/plan` and `/setup`.
 
 These policies are cross-cutting. Commands and workers reference them rather than
 redefining approval, evidence, or cleanup rules.
@@ -67,6 +67,7 @@ redefining approval, evidence, or cleanup rules.
 
 | Skill | Purpose |
 | :--- | :--- |
+| `caveman` | Compact terse-voice style, pinned in every session by `skill-attach.ts` |
 | `create-skill` | Design an accurate project-local skill from context and a confirmed design |
 | `smoke-test` | Smoke test a web application in the browser through Chrome DevTools MCP |
 | `tanstack-cli` | Use the TanStack CLI for scaffolding, add-ons, docs, and version pinning |

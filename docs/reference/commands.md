@@ -12,7 +12,7 @@ and a `:x` after the first non-argument word is prompt text. Unknown or duplicat
 arguments, empty values, and conflicting pairs stop the command and list the valid
 ones. A command that lists no arguments rejects any leading `:x`. Arguments never add
 authority. OpenCode passes the input through unchanged, so the agent applies this
-rule from `AGENTS.md`; it is not enforced by the runtime, and the TUI does not
+rule from the `dev` agent prompt; it is not enforced by the runtime, and the TUI does not
 autocomplete arguments.
 
 | Command | Arguments |
@@ -149,12 +149,14 @@ and preserves implementation-plan, isolation, and delivery gates.
 
 ## Command-to-skill mapping
 
-Most commands attach a skill through a trailing marker. The workflow file is
-authoritative; these are the primary dependencies:
+Each command pins its skills through a trailing marker, replacing the previous
+command's skills; pinned skills survive compaction. `caveman` and `ponytail` are
+pinned in every session. The workflow file is authoritative; these are the primary
+dependencies:
 
 | Commands | Skill |
 | :--- | :--- |
-| `/ask`, `/quick`, `/fix:quick` | None |
+| `/ask`, `/quick`, `/fix:quick` | None (clears the previous command's skills) |
 | `/plan` | `plan` |
 | `/discuss` | `discuss` |
 | `/setup` | `setup` |

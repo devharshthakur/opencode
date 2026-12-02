@@ -15,18 +15,17 @@ Think of the setup as five building blocks that layer on top of each other:
 | Folder or file | Role | Plain-English summary |
 | :--- | :--- | :--- |
 | `opencode.jsonc` | Local config | Your machine-specific settings: providers, models, and MCP servers. Created from `opencode.sample.jsonc` and ignored by Git. |
-| `AGENTS.md` | Shared rules | Baseline instructions that apply across the setup (preserve existing work, ask before risky actions, verify changes). |
+| `AGENTS.md` | Shared rules | Short baseline rules every agent receives (preserve existing work, authority, evidence, efficiency). `dev`-only rules such as command arguments and question style live in `agents/dev.md`. |
 | `agents/` | Who does the work | Defines the two primary agents you talk to (`dev`, `chat`) and five specialist subagents (`explore`, `planner`, `implement`, `ui`, `verify`). |
 | `commands/` | How you start a task | Slash commands like `/plan`, `/fix`, `/improve`, `/commit`, and `/pr` that launch repeatable workflows. |
-| `skills/` | Step-by-step playbooks | Reusable instructions that commands or agents load when needed (for planning, execution, Git isolation, verification, cleanup, and reporting). |
-| `plugins/` | Small automations | Background TypeScript hooks that attach command skills automatically, keep responses in English, and optionally load the concise `caveman` style. |
+| `skills/` | Step-by-step playbooks | Reusable instructions that commands or agents load when needed (planning, the shared `workflow` for approval/execution/cleanup/reporting, handoffs, and Git isolation). Domain skills are hidden from the model's list and load by ID. |
+| `plugins/` | Small automations | Background TypeScript hooks that pin command skills plus the `caveman` and `ponytail` skills so they survive compaction, and keep responses in English. |
 
 When you run a command such as `/plan Add dark mode`, OpenCode loads the command file
-from `commands/`, attaches its matching skill from `skills/` via the
-`command-skills.ts` plugin, and runs the workflow using your active primary agent
-(`dev`) and your chosen model. A marker may attach several skills: the `ponytail`
-skill (smallest complete change) rides on the `/plan`, `/discuss`, `/approve`, `/quick`, and
-`/fix*` commands.
+from `commands/`, the `skill-attach.ts` plugin pins its matching skill from `skills/`
+until the next command replaces it, and the workflow runs using your active primary
+agent (`dev`) and your chosen model. The `caveman` style and the `ponytail` skill
+(smallest complete change) are pinned in every session.
 
 ## Primary agents: `dev` and `chat`
 
@@ -111,9 +110,9 @@ For the full handoff lifecycle and rules, see [Workers](./workers.md).
 - **Questions:** Agents ask through OpenCode's `question` tool. When a question or
   option is too long for the TUI, they ask in plain Markdown instead (`Q1 B, Q2 A`).
   `/plan`, `/setup`, and `/ask` keep asking until the task is unambiguous.
-- **Plugins:** Three small plugins in `plugins/` handle automatic skill attachment
-  for slash commands (`command-skills.ts`), consistent English output
-  (`english-output.ts`), and optional concise replies (`caveman-auto.ts`).
+- **Plugins:** Two small plugins in `plugins/` pin skills that survive compaction:
+  command skills plus `caveman` and `ponytail` (`skill-attach.ts`), and consistent English
+  output (`english-output.ts`).
 
 > [!NOTE]
 > The configured Muse Contributor model is not zero-data-retention—prompts and

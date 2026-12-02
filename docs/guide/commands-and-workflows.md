@@ -7,9 +7,9 @@ the job and follow its built-in checkpoints.
 ## How commands work
 
 Each slash command lives in `commands/`. Commands with a skill marker—such as `/plan`
-or `/fix`—use the `command-skills.ts` plugin to attach their matching skill from
-`skills/`. A marker can list several skills; `/plan`, `/discuss`, `/approve`, `/quick`, and `/fix*` also attach
-`ponytail` (smallest complete change).
+or `/fix`—use the `skill-attach.ts` plugin to pin their matching skill from
+`skills/` until the next command replaces it, so it survives compaction. `ponytail`
+(smallest complete change) and `caveman` are pinned in every session.
 
 Commands **select a workflow** and its authorization rules. Your arguments narrow
 what the agent works on, not what it is allowed to do.
@@ -146,7 +146,7 @@ destructive-operation confirmations always still apply.
   **fresh session** so older attached skill text does not affect the run.
 
 See the
-[shared approval policy](https://github.com/devharshthakur/opencode/blob/main/skills/shared/approval-handoff/SKILL.md)
+[shared workflow policy](https://github.com/devharshthakur/opencode/blob/main/skills/shared/workflow/SKILL.md)
 and [Commands Reference](../reference/commands.md) for complete details.
 
 ## Next steps

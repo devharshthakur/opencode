@@ -72,8 +72,9 @@ Uncertain work is never replayed.
 | Actual validation | Commands, results, and baseline distinctions |
 | Preservation and scope | Checkout, dirty files, and complete diff review |
 | Cleanup | Removed or retained resources, with verification |
-| Continuation | Attributable session, remaining steps, and next safe action |
+| Deviations and questions | Departures and unresolved requirements with a recommended answer |
 
-See the [handoff contract](https://github.com/devharshthakur/opencode/blob/main/skills/shared/agent-handoff/SKILL.md)
+See the [handoff contract](https://github.com/devharshthakur/opencode/blob/main/skills/shared/agent-handoff/SKILL.md),
+the [workflow skill](https://github.com/devharshthakur/opencode/blob/main/skills/shared/workflow/SKILL.md),
 and the [worker opt-in skill](https://github.com/devharshthakur/opencode/blob/main/skills/worker/SKILL.md)
 for the authoritative rules.
