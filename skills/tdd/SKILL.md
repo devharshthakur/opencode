@@ -6,8 +6,8 @@ description: Apply test-driven development when test-first work or a red-green-r
 # Test-driven development
 
 Use test-first work only within the active task's approved scope and permissions.
-Load `cleanup` before creating tests, fixtures, or other disposable resources.
-Follow `execution` for task-scoped evidence and test retention; explicitly
+Load `workflow` (Resources) before creating tests, fixtures, or other disposable resources.
+Follow `workflow` Tests for task-scoped evidence and test retention; explicitly
 requested test deliverables and pre-existing tests are preserved.
 
 ## Choose behavior and seam

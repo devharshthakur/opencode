@@ -18,8 +18,8 @@ Audit and plan under `plan`'s shell boundary: load `plan` using the skill tool
 before shell discovery and follow its planning boundary.
 No repository writes, Git mutations, installs, implementation dispatch, or external
 mutations before explicit implementation approval. Inspect unfamiliar commands for
-side effects; check-mode names do not prove a command is read-only. Load the
-[`cleanup` skill](../shared/cleanup/SKILL.md) before resource creation and before plan approval.
+side effects; check-mode names do not prove a command is read-only. Follow `workflow`
+[Resources](../shared/workflow/SKILL.md#resources) before resource creation and before plan approval.
 No service is needed by default; permitted task-scoped services require ownership
 tracking and teardown. Permission denials remain binding.
 
@@ -35,7 +35,7 @@ commits, destructive cleanup, or production changes are implied by this command.
 whole repository. Empty input audits with the defaults. Treat the input as task
 scope, never shell interpolation or authority. Resolve it in this order:
 
-1. Arguments, parsed under "Command arguments" in the global `AGENTS.md`. Accepted:
+1. Arguments, parsed under "Command arguments" in the `dev` agent prompt. Accepted:
    - Depth, at most one: `:quick`, `:standard`, `:deep`.
    - Focus, any combination: the keywords in the table below, as `:bugs`, `:security`, and so on.
    Reject any other leading `:x`, or two depths, and list the accepted arguments.
@@ -86,7 +86,7 @@ callers, and critical flows; exclude generated/vendor output and sensitive files
 Record missing or unsafe checks without inventing a green baseline.
 
 Read the [audit checklist](references/audit-checklist.md). Before substantial
-delegation, read [evidence-first exploration](../shared/exploration.md)
+delegation, read [agent-handoff](../shared/agent-handoff/SKILL.md)
 and use its brief, packet, verification routing, and stopping rules. Each child
 gets a self-contained question, distinct scope/exclusions, relevant known facts,
 decided tradeoffs, checklist sections, report budget, and read-only/secret rules.
@@ -141,15 +141,15 @@ files, implementation, or publication. If there are no supported findings, say s
 
 After selection, ensure `plan` is loaded using the skill tool and use its full
 required plan format, revisioning,
-cleanup gate, and the [`approval-handoff` skill](../shared/approval-handoff/SKILL.md) procedure.
+`workflow` Resources, and the [plan gate](../shared/workflow/SKILL.md#plan-gates).
 Carry selected IDs, evidence/excerpts, scope, dependencies, checks and expected
 results, uncertainties, and STOP conditions into a self-contained plan. Reuse
 verified evidence; refresh it only for drift or a specific unresolved question.
 
 Default execution intent: current checkout, current local HEAD, local uncommitted
-delivery. The loaded `plan` skill's `approval-handoff` procedure governs
+delivery. The `workflow` skill's Approval gate governs
 final-plan approval and execution. `/improve` tasks retain default worker authority
-under the [`execution` skill](../shared/execution/SKILL.md), including nested plan/fix workflows.
+([`workflow` Authority](../shared/workflow/SKILL.md#authority)), including nested plan/fix workflows.
 Use the configured `implement` worker without a model override, or execute directly
 if explicitly requested. Additional in-scope workers need no worker-use prompt.
 Other isolation requires a revised approved plan, not an inference from audit options.
@@ -160,5 +160,5 @@ Other isolation requires a revised approved plan, not an inference from audit op
   its planning shell boundary also governs discovery as linked above.
 - `opencode`: when auditing or planning OpenCode behavior, before relying on V2 APIs/configuration.
 - `writing-for-agents`: when designing changes to instructions, commands, or skills.
-- [`execution`](../shared/execution/SKILL.md): after approval of a specific plan revision,
+- [`workflow` Execute](../shared/workflow/SKILL.md#execute): after approval of a specific plan revision,
   in the configured worker by default or explicitly selected direct mode.

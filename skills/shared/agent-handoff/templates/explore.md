@@ -1,28 +1,17 @@
-# Exploration handoff
+# Exploration brief
 
-## Identity
-Request: <unique ID>
-Task: <stable ID>
-Role: explore
+Request: <unique ID> | Task: <stable ID> | Role: <explore | planner>
 Working directory: <absolute path>
 
-## Questions and decisions
-<Bounded questions and the parent decisions their answers support.>
+## Questions
+<Bounded questions and the parent decision each answer supports.>
 
-## Scope and boundaries
-<Literal paths, exclusions, nonsecret discovery limits. Read-only: no shell,
-tests, edits, installs, or delegation.>
+## Scope
+<Literal paths and exclusions. Read-only: no shell, tests, edits, or delegation.>
 
 ## Known evidence
-<Relevant evidence IDs, excerpts/provenance, known gaps—or none.>
+<Evidence already held, or none. Do not re-establish it.>
 
-## Coverage and stopping condition
-<Required callers/guards/counterevidence; stop when decision is supported or
-identify the smallest missing lookup at the scope/budget boundary.>
-
-## Assigned Todos
-<Optional scoped ID/status/content snapshot, or none.>
-
-## Requested return
-Use [exploration result](explore-result.md). Supply self-contained evidence,
-decision sufficiency, and targeted parent reads only where necessary.
+## Coverage and stop
+<Required callers, guards, counterevidence. Stop when the decision is supported,
+or at the scope boundary with the smallest missing lookup.>

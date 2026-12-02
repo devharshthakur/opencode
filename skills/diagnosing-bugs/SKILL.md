@@ -8,7 +8,7 @@ description: Diagnose a reported bug or performance regression using a reproduci
 Use this method within the active workflow's permissions and approval boundaries.
 It grants no authority to modify a checkout, use production data, start services,
 or perform Git operations. For `/fix`, follow `fix` and its disposable-environment boundaries;
-complete Phases 1–4 before the repair plan. Load `cleanup` before creating
+complete Phases 1–4 before the repair plan. Load `workflow` (Resources) before creating
 task-owned resources, tests, fixtures, or instrumentation.
 
 Redact secrets and sensitive data in commands, logs, and reports. Prefer existing
@@ -60,11 +60,11 @@ After required approval, use a suitable seam to demonstrate the failure before
 the fix and the intended behavior after it. Run the original reproduction as well
 as focused checks. If no representative seam or red-before-green proof is
 available, explain the limitation rather than claiming regression coverage.
-Follow `execution` for task-scoped tests and the user's test deliverables.
+Follow `workflow` Tests for task-scoped tests and the user's test deliverables.
 
 ## Phase 6: Clean up and report
 
 Remove attributable debug instrumentation and disposable resources under
-`cleanup`; preserve existing work and requested deliverables. Report the symptom,
+`workflow` Resources; preserve existing work and requested deliverables. Report the symptom,
 confirmed cause, decisive evidence, checks and outcomes, unresolved uncertainty,
 and cleanup status. Never claim a fix or cleanup that was not verified.

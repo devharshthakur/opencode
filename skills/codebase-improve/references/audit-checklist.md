@@ -1,8 +1,8 @@
 # Audit checklist
 
 Use the relevant category sections, not a mandatory whole-repository checklist.
-Shared [exploration](../../shared/exploration.md) owns evidence packets
-and verification routing. Each audit brief names its sections and distinct scope.
+The [agent-handoff](../../shared/agent-handoff/SKILL.md) contract owns briefs,
+result acceptance, and verification routing. Each audit brief names its sections and distinct scope.
 
 ## Categories
 

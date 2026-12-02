@@ -60,7 +60,7 @@ Reply `approve c<N>` (or `/approve`) to proceed, or describe changes.
 ````
 
 The `Gate` block is plain text per the
-[approval gate protocol](../../shared/approval-handoff/SKILL.md#approval-gate-protocol).
+[approval gate protocol](../../shared/workflow/SKILL.md#approval-gate).
 Substitute the series ID (`c1` first; increment on any change to paths, grouping, or
 messages). For `/commit:auto` and commits inside `/pr`, omit the gate block and proceed
 within approved scope.

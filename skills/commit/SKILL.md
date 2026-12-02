@@ -64,7 +64,7 @@ sending. A request to change the display format does not waive this.
   not individual paths, unless asked. Requested branch or merge steps go in its
   Item/Value table.
   With confirmation required, obtain direct approval before staging or committing,
-  using the [approval gate protocol](../shared/approval-handoff/SKILL.md#approval-gate-protocol)
+  using the [approval gate protocol](../shared/workflow/SKILL.md#approval-gate)
   (`c<N>` IDs, resolution rules, scope re-check).
   Changed paths, grouping, or messages require renewed approval (next `c<N>`) even if counts
   match. If the exact mapping cannot be recovered after interruption, reconcile

@@ -24,7 +24,7 @@ for diagnosis. Tool permissions and denials remain binding.
 An enclosing read-only workflow remains read-only; request an explicit workflow
 transition when diagnostic mutations exceed its authority.
 
-Load `cleanup` before creating the environment or other diagnostic resources.
+Load `workflow` (Resources) before creating the environment or other diagnostic resources.
 Record their ownership, exact paths/identities, purpose, and intended teardown.
 Use the environment's approved temporary root, outside the original checkout.
 Default to disposable local data/storage, local-only listeners, and no external
@@ -40,7 +40,7 @@ not a security sandbox: constrain commands, processes, network, and data too.
    `git-isolation/scripts/preflight.sh` as read-only inspection where applicable,
    resolving it from the global skills tree; inspect relevant contents separately.
    Bounded `explore` assistance is read-only; load
-   [exploration](../shared/exploration.md) before substantial delegation.
+   [agent-handoff](../shared/agent-handoff/SKILL.md) before substantial delegation.
 2. Investigate read-only first. Before commands that may write files, tests,
    instrumentation, caches, or setup artifacts, prepare the disposable environment
    using [diagnostic environment](references/environment.md). That reference also
@@ -72,7 +72,7 @@ authority only where needed; otherwise stop with useful evidence preserved.
 ## 3. Discuss and propose the repair
 
 Resolve consequential choices before presenting a plan. Use the
-[human-readable plan](../shared/planning.md#human-readable-approval-plan) format with
+[approval plan](../shared/planning.md#approval-plan) format with
 `## Plan: <stable title>`, revision starting at 1, and a Markdown Todo checklist
 with stable IDs, prerequisites, and observable acceptance.
 
@@ -90,10 +90,10 @@ Record repair execution location separately from diagnosis:
 - Resolve reliance on dirty original work before approval; copying it for diagnosis
   does not authorize transplanting it into an implementation checkout.
 - No staging, commits, fetch, publishing, or implementation dispatch is implied.
-  Direct execution is the default under `execution`; optional worker orchestration
+  Direct execution is the default under `workflow` Authority; optional worker orchestration
   belongs to that policy, not a file-count heuristic.
 
-Load and follow `approval-handoff` for the final plan and execution transition.
+Follow the `workflow` skill's plan gate for the final plan and execution transition.
 Plan approval authorizes only the named repair phases and operation limits.
 
 ## 4. Retain, resume, and dispose
@@ -101,7 +101,7 @@ Plan approval authorizes only the named repair phases and operation limits.
 Keep the diagnostic environment through plan review; disclose its exact path,
 state, omissions, and intended lifetime. Stop unused task-owned services and
 account for all resources before requesting approval. Retaining this explicitly
-owned diagnostic environment is permitted by `cleanup`; it is not an unreported
+owned diagnostic environment is permitted by `workflow` Resources; it is not an unreported
 cleanup failure. Retain temporary tests needed for review with it.
 
 After interruption, verify environment identity/state, original checkout,
@@ -116,7 +116,7 @@ the approved repair deliberately; do not copy the diagnostic tree wholesale.
 Diagnostic tests remain disposable unless explicitly approved as deliverables.
 
 After completion or explicit cancellation, remove attributable diagnostic
-resources using the environment reference and `cleanup`, then verify absence.
+resources using the environment reference and `workflow` Resources, then verify absence.
 On a blocker, retain necessary evidence and report exact resources and next action.
 Never delete an implementation branch/worktree, user data, or intended deliverable
 as diagnostic cleanup. Forgotten environments are not automatically disposable:
@@ -130,11 +130,9 @@ explicitly reported cleanup blockers.
 
 ## Conditional dependencies
 
-- `cleanup`: before diagnostic resources and at lifecycle/cleanup gates.
+- `workflow`: Resources before diagnostic resources and at cleanup gates; plan gate for approval; Execute for the approved repair, directly by default.
 - `diagnosing-bugs`: diagnostic method and verification of approved repair.
 - `opencode`: OpenCode tasks, before relying on current V2 behavior.
 - `writing-for-agents`: designing agent instructions, commands, or skills.
-- `approval-handoff`: final repair-plan approval and execution transition.
-- `execution`: approved repair execution, directly by default.
 - `git-isolation`: explicitly approved branch/worktree repair execution only.
 - Browser/debugging methods: only at the triggers in `references/web.md`.
