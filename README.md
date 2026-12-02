@@ -31,8 +31,9 @@ Then:
 > `opencode.jsonc` and `service.json` files are Git-ignored.
 
 > [!IMPORTANT]
-> Check the worker model pins in [`agents/implement.md`](agents/implement.md) and
-> [`agents/ui.md`](agents/ui.md) before using `implement` or `ui`.
+> Check the `agents.<id>.model` entries in `opencode.jsonc` before using the
+> subagents. `/plan`, `/fix`, `/improve`, and `/discuss` pin a `#max` model in their
+> command files.
 
 ## Documentation
 
