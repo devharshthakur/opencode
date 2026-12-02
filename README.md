@@ -1,18 +1,25 @@
-# OpenCode workflow
+# oc
 
-A personal [OpenCode V2](https://opencode.ai/v2/docs/) setup for project work:
-two primary agents, specialist subagents (including an optional heavy-model `planner`), slash commands, and shared skills for
-planning, implementation, review, and delivery.
+**Plan first. Build second. Ship when you say so.**
+
+A ready-made [OpenCode](https://opencode.ai) setup with planning, review, and
+delivery workflows. oc plans before it changes anything, waits for your approval,
+and keeps building, committing, and publishing as separate steps you control.
 
 [![Release](https://img.shields.io/github/v/release/devharshthakur/opencode?include_prereleases&style=flat-square)](https://github.com/devharshthakur/opencode/releases)
-[![Documentation](https://img.shields.io/badge/docs-read%20the%20guide-2ea44f?style=flat-square)](https://devharshthakur.github.io/opencode/)
+[![Documentation](https://img.shields.io/badge/docs-oc-4f46e5?style=flat-square)](https://devharshthakur.github.io/opencode/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-> [!NOTE]
-> This repository is a global configuration, not a project template. Install it
-> once, and every project you open uses the same agents, commands, and skills.
+```text
+/plan Add CSV export to the reports page
+approve r1
+/commit
+```
 
 ## Quick start
+
+oc is a global OpenCode configuration. It lives in `~/.config/opencode` and applies
+to every project.
 
 ```sh
 git clone https://github.com/devharshthakur/opencode.git ~/.config/opencode
@@ -20,44 +27,24 @@ cd ~/.config/opencode
 cp -i opencode.sample.jsonc opencode.jsonc
 ```
 
-Then:
+Open `opencode.jsonc`, replace any model you can't access, then start `opencode` in
+a project. The [install guide](https://devharshthakur.github.io/opencode/introduction/install)
+covers API keys and a first check.
 
-1. Set your provider credentials and accessible model IDs.
-2. Start OpenCode in a project.
-3. Pick a model with `/models`.
-
-> [!TIP]
-> Context7 is enabled by default. Other MCP servers are opt-in. Local
-> `opencode.jsonc` and `service.json` files are Git-ignored.
-
-> [!IMPORTANT]
-> Check the `agents.<id>.model` entries in `opencode.jsonc` before using the
-> subagents. `/plan`, `/fix`, `/improve`, and `/discuss` pin a `#max` model in their
-> command files.
+> [!WARNING]
+> The `dev` agent is allowed every tool, and the shipped `cli.json` accepts
+> permission prompts automatically. The sample's `explore` model is not
+> zero-data-retention. Review
+> [Configuration](https://devharshthakur.github.io/opencode/reference/configuration)
+> before working on private code.
 
 ## Documentation
 
-| Guide | What it covers |
-| :--- | :--- |
-| [Getting Started](docs/guide/getting-started.md) | Install, configure, verify |
-| [About the Setup](docs/guide/about-setup.md) | Structure, primary agents, subagents |
-| [Commands and Workflows](docs/guide/commands-and-workflows.md) | Approvals, isolation, delivery gates |
-| [Using the Setup](docs/guide/using-the-setup.md) | Day-to-day walkthrough |
-
-Full reference: [Agents](docs/reference/agents.md) · [Commands](docs/reference/commands.md) · [Skills](docs/reference/skills.md) · [Architecture](docs/reference/architecture.md)
-
-## Safety
-
-> [!WARNING]
-> `dev` is allow-all, including shell commands and sensitive reads. Review the
-> configured permissions and your provider's data policy before use.
-
-- Plan approval authorizes local implementation only. Reply `approve r<N>`, or run
-  `/approve` when exactly one gate is pending. Commit gates use `approve c<N>` the same way.
-- Worker execution needs task-scoped `/use:worker` or `@worker` authorization,
-  except `/improve`.
-- Commits, pushes, PRs, and deployment have separate approval gates.
-- The configured Muse Contributor model is not zero-data-retention.
+- [Why oc](https://devharshthakur.github.io/opencode/introduction/why-oc)
+- [Your first task](https://devharshthakur.github.io/opencode/introduction/first-task)
+- [Guides](https://devharshthakur.github.io/opencode/guides/)
+- [Command reference](https://devharshthakur.github.io/opencode/reference/commands)
+- [Changelog](https://devharshthakur.github.io/opencode/project/changelog)
 
 ## License
 

@@ -1,116 +1,96 @@
 # Skills
 
-Skills add method to a task; they do not add authority. Tool permissions, approval
-boundaries, and user limits still apply. Command files and skill files are the
-authoritative references.
+Every skill in oc and when it's used. For how skills are activated and pinned, see
+[Commands and skills](../concepts/commands-and-skills).
 
-Skills load at their trigger, at a command-declared stage, or on explicit request.
-Workflow, shared, tool, and Chrome DevTools skills set `opencode/autoinvoke: false`
-so they stay out of the per-step skill list (saving input tokens). Commands attach
-workflow skills; others load by exact ID, and `agents/dev.md` names the hidden domain
-skills. Only `caveman` and the method skills are advertised.
+Skills marked *hidden* don't appear in the agent's skill list. They're loaded by
+exact name when a command or another skill calls for them, which keeps every
+request small.
 
-## Workflow skills
+## Always on
 
-| Skill | Purpose |
+| Skill | What it does |
 | :--- | :--- |
-| `plan` | Plan project changes without switching models or implementing before approval |
-| `discuss` | Discuss a software design and produce a revisioned design record; grants no implementation authority |
-| `fix` | Investigate in disposable storage and propose evidence-backed repairs |
-| `worker` | Authorize task-scoped worker execution directly via explicit invocation |
-| `git-isolation` | Prepare explicitly approved local branch or worktree isolation |
-| `codebase-improve` | Audit a codebase, prioritize findings, then plan selected work |
-| `setup` | Adapt a documented setup to the current project and plan it |
-| `ponytail` | Smallest complete change with phase-routed scope challenge; root-cause fixes for `/fix*`. Pinned in every session |
+| `caveman` | Short, direct replies that keep every technical detail. Turn it off with `stop caveman` or `normal mode`. |
+| `ponytail` | Smallest complete change: reuse before writing, delete before adding, and finish every caller a change touches. Adapted from DietrichGebert/ponytail (MIT). Hidden. |
 
-These skills define investigation and approval flow. They do not grant implementation
-authority on their own.
+## Command skills
 
-## Delivery skills
+Each is brought in by its command and stays active until you run another one.
 
-| Skill | Purpose |
-| :--- | :--- |
-| `commit` | Create explicitly authorized, scoped local commits under a confirmation policy |
-| `pr` | Prepare commits and create or update a verified GitHub PR, only on explicit `/pr` |
-
-Commits, pushes, and pull requests remain separate gates. Delivery skills preserve
-unrelated work and stop on ambiguous scope.
-
-## Helper scripts
-
-Deterministic, read-only helpers replace discovery that agents would otherwise run
-call by call. Agents run them per their skill's usage contract without reading them.
-
-| Script | Used by | Output |
+| Skill | Command | What it does |
 | :--- | :--- | :--- |
-| `git-isolation/scripts/preflight.sh` | `/commit*`, `/pr`, `workflow` execution, isolation, `/fix` | Branch, HEAD, status with every untracked file, diff statistics, worktrees |
-| `commit/scripts/conventions.sh` | `/commit*`, commits inside `/pr` | Recent commit subjects and commit-convention files |
-| `pr/scripts/pr-target.sh` | `/pr` | Resolved PR target facts, `BLOCKER:` lines, `result: ready\|blocked` (exit 0/3; 2 for bad arguments) |
-| `codebase-improve/scripts/recon.py` | `/improve`, `/setup` | Bounded project inventory; never opens env or credential files |
-| `fix/scripts/diagnostic-env.py` | `/fix` | Disposable diagnostic copy lifecycle (`inspect`, `create`, `status`, `remove`) |
+| `plan` | `/plan` | Explores read-only, settles open questions, and writes a plan for approval. |
+| `fix` | `/fix` | Investigates a bug in a disposable environment and proposes a repair with evidence. |
+| `codebase-improve` | `/improve` | Audits the codebase, prioritizes findings, and plans the ones you pick. |
+| `discuss` | `/discuss` | Runs a design conversation and produces a design record. |
+| `setup` | `/setup` | Adapts a documented setup to the current project and plans it. |
+| `create-skill` | `/create:skill` | Designs and writes a project-local skill after you confirm it. |
+| `commit` | `/commit`, `/commit:auto` | Groups changes into small commits that follow the project's conventions. |
+| `pr` | `/pr` | Prepares commits, pushes a verified branch, and creates or updates the PR. |
+| `worker` | `/use:worker` | Turns on helper agents for the current task. |
 
-`pr-target.sh` implements `pr/references/targets.md`; keep the two in sync.
+All of these are hidden.
 
-## Shared policy skills
+## Shared skills
 
-| Skill | Purpose |
+Used by the command skills. All three are hidden.
+
+| Skill | What it does |
 | :--- | :--- |
-| `shared/workflow` | Worker authority, approval gates (`approve r<N>`, `approve c<N>`, `/approve`, `:brief`), approved execution, task tests, resource cleanup, completion reports |
-| `shared/agent-handoff` | Parent-side subagent briefs, result acceptance, diff-based `verify` reviews, continuations |
-
-`shared/planning.md` is the planning procedure shared by `/plan` and `/setup`.
-
-These policies are cross-cutting. Commands and workers reference them rather than
-redefining approval, evidence, or cleanup rules.
-
-## Tool skills
-
-| Skill | Purpose |
-| :--- | :--- |
-| `caveman` | Compact terse-voice style, pinned in every session by `skill-attach.ts` |
-| `create-skill` | Design an accurate project-local skill from context and a confirmed design |
-| `smoke-test` | Smoke test a web application in the browser through Chrome DevTools MCP |
-| `tanstack-cli` | Use the TanStack CLI for scaffolding, add-ons, docs, and version pinning |
+| `workflow` | Brought in by `/approve`, and loaded by the other command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
+| `agent-handoff` | How `dev` writes briefs for helpers and checks what they send back. |
+| `git-isolation` | Creates the approved branch or worktree before any edit. Never commits or pushes. |
 
 ## Method skills
 
-| Skill | Purpose |
+Loaded when the work calls for them, or when you ask.
+
+| Skill | Used for |
 | :--- | :--- |
-| `diagnosing-bugs` | Diagnose a reported bug or regression with reproducible symptoms and hypotheses |
-| `tdd` | Apply test-first work with a red-green-refactor method when requested or approved |
-| `writing-for-agents` | Design, write, or review instructions consumed by agents |
+| `diagnosing-bugs` | Nontrivial bugs and performance regressions: reproduce, form hypotheses, test them. |
+| `tdd` | Test-first work, when you ask for it. |
+| `writing-for-agents` | Writing or reviewing commands, skills, and other instructions for agents. |
 
-Method skills load only when their trigger applies. They do not automatically add
-tests, dependencies, or workflow gates.
+These three are the only skills, besides `caveman`, that appear in the agent's
+skill list.
 
-## Chrome DevTools skills
+## Tool skills
 
-| Skill | Purpose |
+Hidden; loaded by exact name for the matching tool.
+
+| Skill | Used for |
 | :--- | :--- |
-| `chrome-devtools` | Debug, troubleshoot, and automate pages through Chrome DevTools MCP |
-| `chrome-devtools-cli` | Automate browsers with Chrome DevTools through shell commands |
-| `a11y-debugging` | Audit semantic HTML, ARIA, focus, keyboard navigation, tap targets, and contrast |
-| `cookie-debugging` | Inspect cookies, sessions, authentication redirects, and consent behavior |
-| `debug-optimize-lcp` | Debug and optimize Largest Contentful Paint |
-| `inspect-in-devtools` | Connect to the DevTools UI for interactive inspection and review |
-| `memory-leak-debugging` | Capture, compare, and inspect heap snapshots for leaks |
-| `troubleshooting` | Resolve Chrome DevTools MCP connection and target failures |
+| `smoke-test` | Smoke testing a web app in the browser. |
+| `tanstack-cli` | The TanStack CLI: scaffolding apps, add-ons, and docs lookups. |
+| `chrome-devtools` | Debugging and automating pages through the Chrome DevTools MCP server. |
+| `chrome-devtools-cli` | Scripting Chrome DevTools from the shell. |
+| `a11y-debugging` | Accessibility audits: semantics, labels, focus, contrast. |
+| `cookie-debugging` | Cookies, sessions, and authentication errors. |
+| `debug-optimize-lcp` | Largest Contentful Paint and page-load speed. |
+| `inspect-in-devtools` | Working with the DevTools UI alongside you. |
+| `memory-leak-debugging` | Heap snapshots and memory leaks. |
+| `troubleshooting` | Chrome DevTools MCP connection problems. |
 
-These skills live under `skills/chrome-dev-tools/` and require the corresponding
-Chrome DevTools MCP setup where their instructions call for it.
+The Chrome DevTools skills live in `skills/chrome-dev-tools/` and need the
+`chrome-devtools` MCP server, which is disabled in the sample config.
 
-## Skill layout
+## Helper scripts
 
-```text
-skills/
-├── <skill>/SKILL.md
-├── shared/<policy>/SKILL.md
-└── chrome-dev-tools/<skill>/SKILL.md
-```
+Some skills include scripts that gather facts quickly. None of them change your
+project.
 
-Skills may include supporting references next to `SKILL.md`. Load a skill's directory
-files only when that skill's instructions call for them.
+| Script | Used by | What it does |
+| :--- | :--- | :--- |
+| `skills/codebase-improve/scripts/recon.py` | `/improve`, `/setup` | Prints a short overview of the project for the agent to start from. |
+| `skills/fix/scripts/diagnostic-env.py` | `/fix` | Copies your current files into a disposable folder for investigation. |
+| `skills/git-isolation/scripts/preflight.sh` | Approved work | Checks the checkout state before any edit. |
+| `skills/commit/scripts/conventions.sh` | `/commit`, `/commit:auto` | Shows recent commit subjects and any commit convention files. |
+| `skills/pr/scripts/pr-target.sh` | `/pr` | Resolves the base branch and target repository. |
 
-Browse the full tree under
-[`skills/`](https://github.com/devharshthakur/opencode/tree/main/skills) for exact
-instructions and dependencies.
+## Where skills live
+
+Each skill is a folder with a `SKILL.md` file. The folder name is the skill's ID.
+Global skills are in `skills/` here; project skills go in a project's
+`.opencode/skills/`. A skill is hidden when its front matter sets
+`metadata.opencode/autoinvoke: false`.

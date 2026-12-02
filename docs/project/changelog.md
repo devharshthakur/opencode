@@ -1,0 +1,74 @@
+# Changelog
+
+Notable changes to oc. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## Unreleased
+
+### Breaking
+
+- Command options are now arguments that start with `:`. Use `/plan :branch` and
+  `/plan :worktree` instead of `/plan:branch` and `/plan:worktree`.
+- The eleven `/improve:*` variants are replaced by one `/improve` command with
+  depth and focus arguments, such as `/improve :deep :security`.
+- The shared policy skills (`execution`, `cleanup`, `reporting`, `verification`,
+  `approval-handoff`, `pr-offer`) are merged into one `workflow` skill.
+- Agent models are set only in `opencode.jsonc`. Agent files no longer pin a
+  model.
+- `/pr` arguments changed: use `:base=<branch>` instead of `:<base>`, and `:draft`
+  instead of `draft`.
+
+### Added
+
+- `/discuss`, for talking through a design and saving a design record.
+- `/fix:quick`, for small, known bugs without a plan.
+- `/approve`, and numbered gate IDs: `r1`, `r2`, and so on for plans; `c1`, `c2`,
+  and so on for commits.
+- `/qk`, a short alias for `/quick`.
+- The `planner` helper, for a plan draft from a heavier model on request.
+- The `ponytail` skill, active in every session, for small complete changes.
+- The `skill-attach` plugin. It keeps command skills active across follow-up
+  messages and compaction, and triggers compaction at 180,000 tokens.
+- `/pr :remote=<name>`, to target another remote's repository, and `/pr :merges`,
+  to allow merge commits.
+- Clarifying questions before a plan, asked in rounds.
+- Commands start with a snapshot of Git status or a short project overview.
+- Final reports list skipped scope and known shortcuts.
+- A new documentation site.
+
+### Changed
+
+- `/pr` is now the only way oc opens a pull request. oc no longer offers one at
+  the end of a task.
+- `/plan`, `/fix`, `/improve`, and `/discuss` run on
+  `deepseek-v4.1-flash` with maximum reasoning.
+- New default model for each agent.
+- OpenCode's automatic compaction is off, and compaction keeps no recent
+  conversation next to the summary.
+- Terminal defaults: dark theme, no session tabs, sidebar shown when there's room.
+- `@opencode/plugin` updated to 2.4.3.
+
+### Removed
+
+- The `caveman-auto` and `command-skills` plugins, replaced by `skill-attach`.
+
+### Fixed
+
+- `/setup` now follows the same plan and approval flow as `/plan`.
+- Skills are restored after compaction.
+
+## v1.0.0-beta
+
+Released 2026-11-22. The first public beta.
+
+- The `dev` and `chat` agents, and the `explore`, `verify`, `implement`, and `ui`
+  helpers.
+- Commands for questions, planning, quick tasks, bug fixes, audits, setup, skill
+  creation, workers, commits, and pull requests.
+- Plan approval before any change, with optional branch or worktree isolation.
+- Short replies by default and English output in every session.
+- Skills for planning, debugging, test-first work, commits, pull requests,
+  browser testing, and the TanStack CLI.
+
+[Releases on GitHub](https://github.com/devharshthakur/opencode/releases)
