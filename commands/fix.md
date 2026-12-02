@@ -1,6 +1,5 @@
 ---
 description: Investigate safely in disposable storage and propose an evidence-backed repair
-model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 

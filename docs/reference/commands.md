@@ -24,7 +24,8 @@ choosing one, see [Choosing a command](../guides/).
 
 Arguments start with `:` and come before any other text, as in
 `/plan :worktree Add dark mode`. oc rejects unknown or repeated arguments and lists
-the valid ones instead of guessing.
+the valid ones instead of guessing. Some commands set a **Model**; the rest use the
+model active in your session.
 
 ## Questions and design
 
@@ -67,7 +68,6 @@ Without an argument, the work happens in your current checkout. `:branch` or
 See [Isolation](../concepts/isolation) and the
 [plan options](../guides/plan-and-build#options).
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 - **Skill:** `plan`
 
 ### `/approve`
@@ -95,7 +95,6 @@ Reproduces the bug in a disposable copy of your project, tests hypotheses there,
 and proposes a repair with evidence. Your checkout isn't touched until you approve
 the repair plan. It diagnoses your current files, including uncommitted ones.
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 - **Skill:** `fix`
 
 ### `/improve`
@@ -162,6 +161,8 @@ Checks the issue in the code, makes the smallest root-cause repair, and runs foc
 checks. No plan or gate. If the bug needs real investigation, it stops and suggests
 `/fix`.
 
+- **Model:** `opencode-go/deepseek-v4.1-flash#max`
+
 ### `/use:worker` {#use-worker}
 
 ```text
@@ -189,6 +190,7 @@ Shows a table of proposed commits and ends with a commit gate. Nothing is staged
 until you approve. Without arguments it covers every change, including untracked
 files. Changing the grouping or messages needs a new approval.
 
+- **Model:** `opencode-go/deepseek-v4.1-flash#high`
 - **Skill:** `commit`
 
 ### `/commit:auto` {#commit-auto}
@@ -201,6 +203,7 @@ Same as `/commit`, but running it is the approval: it shows the table, then comm
 It stops for secrets, unclear ownership, or staged changes outside the scope you
 gave. It never amends or pushes.
 
+- **Model:** `opencode-go/deepseek-v4.1-flash#high`
 - **Skill:** `commit`
 
 ### `/pr`
@@ -216,6 +219,7 @@ Each argument at most once, in any order; any other text is rejected. The
 arguments, defaults, and branch rules are explained in
 [Commit and open a PR](../guides/commit-and-pr#open-a-pull-request-pr).
 
+- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 - **Skill:** `pr`
 
 ## Where commands live

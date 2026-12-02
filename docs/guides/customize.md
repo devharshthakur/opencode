@@ -29,9 +29,11 @@ Some advice for choosing models:
 - `verify` reviews `implement`'s work; a different model family catches more.
 - `title` and `summary` are background jobs; the cheapest model with `low` is fine.
 
-The commands `/plan`, `/fix`, `/improve`, and `/discuss` choose their own model in
-their command files, because planning benefits from maximum reasoning. To change
-that, edit the `model:` line at the top of the command file in `commands/`.
+The commands `/discuss`, `/improve`, `/fix:quick`, and `/pr` set
+`opencode-go/deepseek-v4.1-flash#max` in their command files; `/commit` and
+`/commit:auto` set `#high`. `/plan`, `/fix`, and the rest use the model you pick
+with `/models`. To change one, edit the `model:` line at the top of its file in
+`commands/`, or remove it to follow the session model.
 
 Switch the model for the current session at any time with `/models`. The full list
 of agents and default models is in the [configuration reference](/reference/configuration).

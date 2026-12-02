@@ -1,5 +1,6 @@
 ---
 description: Commit changes, push a verified head branch, and create or update a GitHub PR
+model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 

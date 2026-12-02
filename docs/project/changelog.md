@@ -41,8 +41,9 @@ Notable changes to oc. The format follows
 
 - `/pr` is now the only way oc opens a pull request. oc no longer offers one at
   the end of a task.
-- `/plan`, `/fix`, `/improve`, and `/discuss` run on
-  `deepseek-v4.1-flash` with maximum reasoning.
+- `/plan` and `/fix` use the session model. `/discuss`, `/improve`, `/fix:quick`,
+  and `/pr` run on `deepseek-v4.1-flash` with maximum reasoning; `/commit` and
+  `/commit:auto` use `#high`.
 - New default model for each agent.
 - OpenCode's automatic compaction is off, and compaction keeps no recent
   conversation next to the summary.
