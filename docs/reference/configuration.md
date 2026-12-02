@@ -56,8 +56,8 @@ New sessions start in `dev`. The `agents` section turns off OpenCode's built-in
 part after `#` is the reasoning level. The full list of agents and their default
 models is in the [agent reference](./agents).
 
-Four commands set their own model in their front matter instead; see
-[Commands](./commands).
+Six commands set their own model in their front matter instead; the rest use the
+session model. See [Commands](./commands).
 
 ### Permissions
 
