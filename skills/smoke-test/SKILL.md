@@ -1,6 +1,8 @@
 ---
 name: smoke-test
 description: Use this skill to smoke test a web application in the browser through Chrome DevTools MCP.
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Smoke test

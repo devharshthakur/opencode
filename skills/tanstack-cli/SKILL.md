@@ -1,6 +1,8 @@
 ---
 name: tanstack-cli
 description: Use when running or explaining tanstack CLI commands — scaffolding a TanStack Start app, adding add-ons, authoring add-ons or templates, listing libraries, fetching or searching TanStack docs, ecosystem recommendations, and pinning package versions.
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # TanStack CLI

@@ -1,6 +1,8 @@
 ---
 name: troubleshooting
 description: Uses Chrome DevTools MCP and documentation to troubleshoot connection and target issues. Trigger this skill when list_pages, new_page, or navigate_page fail, or when the server initialization fails.
+metadata:
+  opencode/autoinvoke: false
 ---
 
 ## Troubleshooting Wizard
