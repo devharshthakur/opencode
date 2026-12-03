@@ -42,7 +42,8 @@ message with `stop caveman` to turn it off for the session. See
 
 `/plan` and `/fix` use the model you pick with `/models`. `/discuss`, `/improve`,
 `/fix:quick`, and `/pr` set `opencode-go/deepseek-v4.1-flash#max`, while `/commit`
-and `/commit:auto` set `#high`, because those steps benefit from stronger reasoning.
+and `/commit:auto` set `opencode-go/beam-contributor#high`, because those steps
+benefit from stronger reasoning.
 Edit the `model:` line in the command's file to change it, or remove the line to
 follow the session model. See [Commands](../reference/commands).
 

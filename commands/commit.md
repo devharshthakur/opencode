@@ -1,6 +1,6 @@
 ---
 description: Review the commit table before creating small coherent local commits
-model: opencode-go/deepseek-v4.1-flash#high
+model: opencode-go/beam-contributor#high
 subagent: false
 ---
 

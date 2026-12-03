@@ -9,7 +9,7 @@ work together, see [Agents](../concepts/agents).
 | :--- | :--- | :--- | :--- |
 | `dev` | Primary, default | `deepseek-v4.1-flash#high` | Yes |
 | `chat` | Primary | `deepseek-v4.1-flash#high` | No project access |
-| `explore` | Helper | `muse-spark-1.3-contributor#high` | No |
+| `explore` | Helper | `beam-contributor#max` | No |
 | `verify` | Helper | `gpt-6-luna#high` | No |
 | `planner` | Helper | `kimi-k3.1-pro#high` | No |
 | `implement` | Helper | `deepseek-v4.1-flash#max` | Yes |
@@ -20,7 +20,7 @@ All default models use the `opencode-go` provider and come from
 [Configuration](./configuration#agents). Agent files don't pin a model.
 
 ::: warning Data retention
-The default `explore` model is a Muse Contributor model, which is not
+The default `explore` model is a Contributor model, which is not
 zero-data-retention. Choose another model before working on private code.
 :::
 

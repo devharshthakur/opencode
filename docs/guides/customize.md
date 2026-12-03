@@ -31,9 +31,9 @@ Some advice for choosing models:
 
 The commands `/discuss`, `/improve`, `/fix:quick`, and `/pr` set
 `opencode-go/deepseek-v4.1-flash#max` in their command files; `/commit` and
-`/commit:auto` set `#high`. `/plan`, `/fix`, and the rest use the model you pick
-with `/models`. To change one, edit the `model:` line at the top of its file in
-`commands/`, or remove it to follow the session model.
+`/commit:auto` set `opencode-go/beam-contributor#high`. `/plan`, `/fix`, and the rest
+use the model you pick with `/models`. To change one, edit the `model:` line at the
+top of its file in `commands/`, or remove it to follow the session model.
 
 Switch the model for the current session at any time with `/models`. The full list
 of agents and default models is in the [configuration reference](/reference/configuration).

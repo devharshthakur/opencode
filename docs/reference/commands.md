@@ -190,7 +190,7 @@ Shows a table of proposed commits and ends with a commit gate. Nothing is staged
 until you approve. Without arguments it covers every change, including untracked
 files. Changing the grouping or messages needs a new approval.
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#high`
+- **Model:** `opencode-go/beam-contributor#high`
 - **Skill:** `commit`
 
 ### `/commit:auto` {#commit-auto}
@@ -203,7 +203,7 @@ Same as `/commit`, but running it is the approval: it shows the table, then comm
 It stops for secrets, unclear ownership, or staged changes outside the scope you
 gave. It never amends or pushes.
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#high`
+- **Model:** `opencode-go/beam-contributor#high`
 - **Skill:** `commit`
 
 ### `/pr`

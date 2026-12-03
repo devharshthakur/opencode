@@ -19,7 +19,7 @@ and scopes, launch them concurrently, and keep working or end the turn. Resume a
 known child for a targeted gap; use a fresh child for an independent check.
 Use the configured agent model: no override, no fallback.
 
-`explore` (Muse Spark contributor model) may train on prompts and is not
+`explore` (Beam Contributor model) may train on prompts and is not
 zero-data-retention: keep secrets and sensitive content out of briefs.
 
 ## Brief

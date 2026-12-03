@@ -48,7 +48,7 @@ reasoning level. See [Customize oc](/guides/customize#models) for what each agen
 does and which models suit it.
 
 ::: warning Data retention
-The sample assigns `explore` to a Muse Contributor model, which is not
+The sample assigns `explore` to a Contributor model, which is not
 zero-data-retention: your prompts may be used for training. Pick another model
 before working on private code.
 :::
