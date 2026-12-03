@@ -6,7 +6,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
-    "@opencode/plugin": "2.4.3"
+    "@opencode/plugin": "2.4.4"
   },
   "devDependencies": {
     "mermaid": "11.17.2",
