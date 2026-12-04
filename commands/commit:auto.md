@@ -4,7 +4,7 @@ model: opencode-go/beam-contributor#high
 subagent: false
 ---
 
-Follow the attached `commit` skill; load it if not attached. Authorize its dependency manifest only at written triggers. Execute directly using the current model. Confirmation policy: not-required. Invocation authorizes scoped local staging and commits. Scope: arguments narrow; with no arguments, default to all current changes (every tracked change, staged or unstaged, plus every untracked file). Output MUST be the commit table from the `commit` skill's output template: read `references/output.md` first. Any reply without that table is invalid. Then proceed. Stop for secrets, unclear ownership, or staged changes outside a narrower scope; obey permissions and hooks. No source edits, isolation, amend, push, or PR.
+Follow the pinned `commit` skill (entry `skill.commit`); load it with the `skill` tool only if that entry is missing. Authorize its dependency manifest only at written triggers. Execute directly using the current model. Confirmation policy: not-required. Invocation authorizes scoped local staging and commits. Scope: arguments narrow; with no arguments, default to all current changes (every tracked change, staged or unstaged, plus every untracked file). Output MUST be the commit table from the `commit` skill's output template: read `references/output.md` first. Any reply without that table is invalid. Then proceed. Stop for secrets, unclear ownership, or staged changes outside a narrower scope; obey permissions and hooks. No source edits, isolation, amend, push, or PR.
 
 Git snapshot at invocation (read-only preflight plus commit conventions; re-check before staging):
 !`sh "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills/git-isolation/scripts/preflight.sh" 2>&1`

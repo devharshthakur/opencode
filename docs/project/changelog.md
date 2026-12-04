@@ -58,6 +58,9 @@ Notable changes to oc. The format follows
 
 - `/setup` now follows the same plan and approval flow as `/plan`.
 - Skills are restored after compaction.
+- Commands pin every skill they always need, such as `workflow`. Pinned skills
+  carry their base directory and file list, so the agent no longer reloads them
+  with the `skill` tool.
 
 ## v1.0.0-beta
 

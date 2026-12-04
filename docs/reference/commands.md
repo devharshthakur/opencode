@@ -68,7 +68,7 @@ Without an argument, the work happens in your current checkout. `:branch` or
 See [Isolation](../concepts/isolation) and the
 [plan options](../guides/plan-and-build#options).
 
-- **Skill:** `plan`
+- **Skill:** `plan`, `workflow`
 
 ### `/approve`
 
@@ -95,7 +95,7 @@ Reproduces the bug in a disposable copy of your project, tests hypotheses there,
 and proposes a repair with evidence. Your checkout isn't touched until you approve
 the repair plan. It diagnoses your current files, including uncommitted ones.
 
-- **Skill:** `fix`
+- **Skill:** `fix`, `workflow`, `diagnosing-bugs`
 
 ### `/improve`
 
@@ -112,7 +112,7 @@ focus. The depth and focus options are listed in
 for `/improve` work without `/use:worker`.
 
 - **Model:** `opencode-go/deepseek-v4.1-flash#max`
-- **Skill:** `codebase-improve`
+- **Skill:** `codebase-improve`, `plan`, `workflow`
 
 ### `/setup`
 
@@ -123,7 +123,7 @@ for `/improve` work without `/use:worker`.
 Reads a setup guide, checks it against the project's existing tools and versions,
 and plans the changes. Approving applies them in your current checkout, uncommitted.
 
-- **Skill:** `setup`
+- **Skill:** `setup`, `workflow`
 
 ### `/create:skill`
 
@@ -151,6 +151,8 @@ Does the task straight away in the current checkout, with no plan and no gate,
 however large it is. It still asks when a requirement is missing, confirms
 destructive operations, and validates the result. `/qk` is an alias.
 
+- **Skill:** `workflow`
+
 ### `/fix:quick` {#fix-quick}
 
 ```text
@@ -161,6 +163,7 @@ Checks the issue in the code, makes the smallest root-cause repair, and runs foc
 checks. No plan or gate. If the bug needs real investigation, it stops and suggests
 `/fix`.
 
+- **Skill:** `workflow`
 - **Model:** `opencode-go/deepseek-v4.1-flash#max`
 
 ### `/use:worker` {#use-worker}
@@ -174,7 +177,7 @@ for the task you name. It adds no permissions: plan approval, isolation, and
 delivery rules still apply. It ends when the task ends. See
 [Use workers](../guides/use-workers).
 
-- **Skill:** `worker`
+- **Skill:** `worker`, `workflow`, `agent-handoff`
 
 ## Delivery
 
@@ -191,7 +194,7 @@ until you approve. Without arguments it covers every change, including untracked
 files. Changing the grouping or messages needs a new approval.
 
 - **Model:** `opencode-go/beam-contributor#high`
-- **Skill:** `commit`
+- **Skill:** `commit`, `workflow`
 
 ### `/commit:auto` {#commit-auto}
 

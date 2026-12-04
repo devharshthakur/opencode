@@ -7,4 +7,4 @@ Execute the task directly in the current session, model, and checkout. Invocatio
 
 Task:
 $ARGUMENTS
-<!-- opencode:skill -->
+<!-- opencode:skill workflow -->

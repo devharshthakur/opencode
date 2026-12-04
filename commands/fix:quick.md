@@ -12,4 +12,4 @@ If the issue needs substantial investigation, is not well-defined, or would grow
 
 Issue:
 $ARGUMENTS
-<!-- opencode:skill -->
+<!-- opencode:skill workflow -->

@@ -3,7 +3,7 @@ description: Plan with the current model; approval implements locally (:branch o
 subagent: false
 ---
 
-Follow `plan`; load it if not attached. Accepted arguments: `:branch` or `:worktree` (at most one).
+Follow the pinned `plan` skill (entry `skill.plan`); load it with the `skill` tool only if that entry is missing. Accepted arguments: `:branch` or `:worktree` (at most one).
 
 Isolation and base by argument:
 - none: current checkout. Base: local `HEAD`.
@@ -18,4 +18,4 @@ Git snapshot at invocation (read-only; re-check before relying on it):
 
 Task (the input after any leading arguments):
 $ARGUMENTS
-<!-- opencode:skill plan -->
+<!-- opencode:skill plan workflow -->

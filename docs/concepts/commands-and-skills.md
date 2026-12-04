@@ -37,8 +37,10 @@ The last line of a command file names its skills:
 
 When you run the command, oc makes those skills active and drops the previous
 command's skills. They stay active, including across plain follow-up messages,
-until you run another command. A command with an empty list, such as `/ask` or
-`/quick`, just clears the previous ones.
+until you run another command. A command can list several skills, such as
+`<!-- opencode:skill plan workflow -->`, so the agent never has to load a skill
+the command always needs. A command with an empty list, such as `/ask`, just clears
+the previous ones.
 
 ### 3. Loaded when needed
 
