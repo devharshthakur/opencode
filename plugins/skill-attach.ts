@@ -9,6 +9,8 @@
 // The session's instruction entries are the only state: several plugin
 // instances can serve one session, so nothing is cached in memory.
 
+import { readdir } from "node:fs/promises"
+import { dirname, isAbsolute, join } from "node:path"
 import { Plugin } from "@opencode/plugin"
 
 const CAVEMAN = "caveman"
@@ -25,6 +27,40 @@ const compactionNote =
 
 const entryKey = (skillID: string) => `skill.${skillID}`
 const modeValue = (on: boolean) => `Caveman mode: ${on ? "on" : "off"}`
+
+// Mirrors the `skill` tool's output so the agent can resolve relative paths
+// without reloading a skill that is already pinned.
+async function entryValue(id: string, content: string, path: string) {
+  const body = content.replace(/^---\n[\s\S]*?\n---\n/, "").trim()
+  const lines = [
+    `# Skill: ${id}`,
+    "",
+    `Already loaded: this pinned entry is the \`${id}\` skill. Do not call the \`skill\` tool for \`${id}\`.`,
+    "",
+    body,
+  ]
+  if (!isAbsolute(path)) return lines.join("\n")
+  const base = dirname(path)
+  lines.push(
+    "",
+    `Base directory for this skill: ${base}`,
+    "Relative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.",
+  )
+  try {
+    const entries = await readdir(base, { recursive: true, withFileTypes: true })
+    const files = entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .filter((file) => file !== path)
+      .sort()
+    if (files.length > 0) {
+      lines.push("", "<skill_files>", ...files.map((file) => `<file>${file}</file>`), "</skill_files>")
+    }
+  } catch (error) {
+    console.error("skill-attach: failed to list skill files", id, error)
+  }
+  return lines.join("\n")
+}
 
 const compactionRequested = new Set<string>()
 
@@ -47,9 +83,9 @@ export default Plugin.define({
           console.error("skill-attach: skill not found", id)
           continue
         }
-        const body = skill.content.replace(/^---\n[\s\S]*?\n---\n/, "").trim()
         try {
-          await ctx.session.instructions.entry.put({ sessionID, key: entryKey(id), value: `# Skill: ${id}\n\n${body}` })
+          const value = await entryValue(id, skill.content, skill.path)
+          await ctx.session.instructions.entry.put({ sessionID, key: entryKey(id), value })
         } catch (error) {
           console.error("skill-attach: failed to pin skill", id, error)
         }

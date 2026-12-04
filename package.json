@@ -11,7 +11,8 @@
   "devDependencies": {
     "mermaid": "11.17.2",
     "vitepress": "1.6.4",
-    "vitepress-plugin-mermaid": "2.0.17"
+    "vitepress-plugin-mermaid": "2.0.17",
+    "@types/node": "26.6.6"
   },
   "allowScripts": {
     "fsevents@2.3.3": true,

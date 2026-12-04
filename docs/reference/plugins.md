@@ -25,8 +25,20 @@ The marker looks like this:
 <!-- opencode:skill plan workflow -->
 ```
 
-Skill IDs are separated by spaces. The marker is removed from the message before
-the model sees it. Plain messages without a marker keep the current skills.
+Skill IDs are separated by spaces. A marker lists every skill the command always
+needs, including shared ones such as `workflow`. The marker is removed from the
+message before the model sees it. Plain messages without a marker keep the current
+skills.
+
+Each entry is laid out like the `skill` tool's output, so the agent never has to
+load a pinned skill again:
+
+1. a note that the skill is already loaded;
+2. the skill body, without frontmatter;
+3. `Base directory for this skill: <dir>`, so relative paths resolve;
+4. a `<skill_files>` list of the skill's other files.
+
+Built-in skills without a directory get only the note and body.
 
 ### Caveman switch
 
