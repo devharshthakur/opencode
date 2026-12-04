@@ -1,0 +1,7 @@
+services:
+  docs:
+    build: .
+    image: opencode-docs
+    ports:
+      - "4173:4173"
+    init: true
