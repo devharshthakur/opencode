@@ -24,8 +24,8 @@ choosing one, see [Choosing a command](../guides/).
 
 Arguments start with `:` and come before any other text, as in
 `/plan :worktree Add dark mode`. oc rejects unknown or repeated arguments and lists
-the valid ones instead of guessing. Some commands set a **Model**; the rest use the
-model active in your session.
+the valid ones instead of guessing. Every command uses the model active in your
+session.
 
 ## Questions and design
 
@@ -49,7 +49,6 @@ Works through a design with you and produces a design record with a revision
 number, such as `d1`. Read-only, like `/ask`. The only file it may write is
 `docs/design/<slug>.md`, and only after you agree. It never implements anything.
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 - **Skill:** `discuss`
 
 ## Planned work
@@ -112,7 +111,6 @@ focus. The depth and focus options are listed in
 [Improve a codebase](../guides/improve-codebase#options). Helper agents are allowed
 for `/improve` work without `/use:worker`.
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 - **Skill:** `codebase-improve`, `plan`, `workflow`
 
 ### `/setup`
@@ -165,7 +163,6 @@ checks. No plan or gate. If the bug needs real investigation, it stops and sugge
 `/fix`.
 
 - **Skill:** `workflow`
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
 
 ### `/use:worker` {#use-worker}
 
@@ -195,7 +192,6 @@ Shows a table of proposed commits and ends with a commit gate. Nothing is staged
 until you approve. Without arguments it covers every change, including untracked
 files. Changing the grouping or messages needs a new approval.
 
-- **Model:** `opencode-go/beam-contributor#high`
 - **Skill:** `commit`, `workflow`
 
 ### `/commit:auto` {#commit-auto}
@@ -208,7 +204,6 @@ Same as `/commit`, but running it is the approval: it shows the table, then comm
 It stops for secrets, unclear ownership, or staged changes outside the scope you
 gave. It never amends or pushes.
 
-- **Model:** `opencode-go/beam-contributor#high`
 - **Skill:** `commit`
 
 ### `/gh`
@@ -228,7 +223,6 @@ the link. Without `:repo=`, `/gh` uses the GitHub CLI's default repository. Bare
 `/gh` asks what to do. See [Work with GitHub](../guides/github) and
 [Commit and open a PR](../guides/commit-and-pr#open-a-pull-request-gh).
 
-- **Model:** `opencode-go/glm-5.3#high`
 - **Skill:** `gh`, `workflow`
 
 ## Where commands live

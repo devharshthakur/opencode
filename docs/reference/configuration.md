@@ -56,8 +56,7 @@ New sessions start in `dev`. The `agents` section turns off OpenCode's built-in
 part after `#` is the reasoning level. The full list of agents and their default
 models is in the [agent reference](./agents).
 
-Six commands set their own model in their front matter instead; the rest use the
-session model. See [Commands](./commands).
+Commands use the session model. See [Commands](./commands).
 
 ### Permissions
 
@@ -150,7 +149,8 @@ Notable shipped settings:
 
 | Setting | Value | Effect |
 | :--- | :--- | :--- |
-| `theme` | `system`, dark | Follows the terminal's colors in dark mode. |
+| `theme` | `opencode-classic`, dark | Uses the OpenCode Classic theme in dark mode. |
+| `session.sidebar` | `hide` | Hides the session sidebar. |
 | `session.permissions` | `autoaccept` | Accepts every permission request automatically. See the warning above. |
 | `session.thinking` | `hide` | Hides model reasoning. |
 | `session.tps` | `true` | Shows output tokens per second. |
