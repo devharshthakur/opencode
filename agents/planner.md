@@ -30,7 +30,7 @@ permissions:
   - { action: grep, resource: '*', effect: allow }
   - { action: webfetch, resource: '*', effect: allow }
   - { action: websearch, resource: '*', effect: allow }
-  - { action: 'context7_*', resource: '*', effect: allow }
+  - { action: '*context7_*', resource: '*', effect: allow }
   - { action: todowrite, resource: '*', effect: allow }
 color: '#a855f7'
 ---
