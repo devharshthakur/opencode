@@ -29,9 +29,10 @@ Some advice for choosing models:
 - `verify` reviews `implement`'s work; a different model family catches more.
 - `title` and `summary` are background jobs; the cheapest model with `low` is fine.
 
-The commands `/discuss`, `/improve`, `/fix:quick`, and `/pr` set
+The commands `/discuss`, `/improve`, and `/fix:quick` set
 `opencode-go/deepseek-v4.1-flash#max` in their command files; `/commit` and
-`/commit:auto` set `opencode-go/beam-contributor#high`. `/plan`, `/fix`, and the rest
+`/commit:auto` set `opencode-go/beam-contributor#high`; `/gh` sets
+`opencode-go/glm-5.3#high`. `/plan`, `/fix`, and the rest
 use the model you pick with `/models`. To change one, edit the `model:` line at the
 top of its file in `commands/`, or remove it to follow the session model.
 

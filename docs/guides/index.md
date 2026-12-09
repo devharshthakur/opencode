@@ -18,7 +18,7 @@ to find it.
 | Adapt a setup guide to this project | `/setup` | After you approve |
 | Create a custom skill for this project | `/create:skill` | After you confirm the design |
 | Commit your changes | `/commit` or `/commit:auto` | Creates commits |
-| Push and open a pull request | `/pr` | Commits, pushes, opens a PR |
+| Open a PR, or work with issues, reviews, releases, and repos | `/gh` | Writes only after a preview or gate |
 | Let helper agents build approved steps | `/use:worker` | Follows the plan's rules |
 
 If you're unsure, use `/plan`. It asks questions first and never changes anything
@@ -51,5 +51,6 @@ full list is in the [command reference](/reference/commands).
 - [Quick tasks and questions](./quick-tasks)
 - [Improve a codebase](./improve-codebase)
 - [Commit and open a PR](./commit-and-pr)
+- [Work with GitHub](./github)
 - [Use workers](./use-workers)
 - [Customize oc](./customize)
