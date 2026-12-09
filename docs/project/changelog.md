@@ -42,19 +42,19 @@ Notable changes to oc. The format follows
 - Commands start with a snapshot of Git status or a short project overview.
 - Final reports list skipped scope and known shortcuts.
 - A new documentation site.
+- A Dockerized docs preview, `npm run docs:docker`, served at port 4173.
 
 ### Changed
 
 - `/gh` is now the only way oc opens a pull request. oc no longer offers one at
   the end of a task.
-- `/plan` and `/fix` use the session model. `/discuss`, `/improve`, and
-  `/fix:quick` run on `deepseek-v4.1-flash` with maximum reasoning; `/commit` and
-  `/commit:auto` use `beam-contributor#high`; `/gh` uses `glm-5.3#high`.
+- Every command uses the session model; command files no longer pin models.
 - New default model for each agent.
 - OpenCode's automatic compaction is off, and compaction keeps no recent
   conversation next to the summary.
-- Terminal defaults: dark theme, no session tabs, sidebar shown when there's room.
-- `@opencode/plugin` updated to 2.4.3.
+- Terminal defaults: `opencode-classic` dark theme, no session tabs, hidden
+  session sidebar.
+- `@opencode/plugin` updated to 2.5.0.
 
 ### Removed
 

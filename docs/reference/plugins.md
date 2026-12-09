@@ -17,7 +17,7 @@ A pinned skill is stored in the session's instructions, under the key
 2. reads the marker on a command's last line and pins those skills, replacing the
    previous command's skills;
 3. clears the previous command's skills when the marker is empty;
-4. re-pins anything missing after every compaction.
+4. re-pins any missing always-on skills after every compaction.
 
 The marker looks like this:
 
