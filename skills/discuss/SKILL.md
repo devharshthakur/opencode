@@ -13,9 +13,9 @@ Request the topic if missing. Keep the selected model.
 
 ## Boundary
 
-Read-only like `/ask`: native reads and search, read-only documentation
-(Context7 first), and bounded [agent-handoff](../shared/agent-handoff/SKILL.md) only when
-delegation avoids substantial reading. No shell execution, edits, installs, Git
+Read-only like `/ask`: native reads and search, read-only documentation (follow
+project documentation routing when defined, otherwise Context7 first), and
+bounded [agent-handoff](../shared/agent-handoff/SKILL.md) only when delegation avoids substantial reading. No shell execution, edits, installs, Git
 mutations, implementation dispatch, or external mutation. Tool permissions and
 denials still apply.
 
