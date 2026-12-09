@@ -14,8 +14,8 @@ oc's.
 
 ## Will it commit or push without asking?
 
-No. Only three commands commit: `/commit`, `/commit:auto`, and `/pr`. Only `/pr`
-pushes. Every other command leaves its changes uncommitted in your working tree.
+No. Only three commands commit: `/commit`, `/commit:auto`, and `/gh`. Only `/gh`
+pushes, and only after you approve its GitHub gate. Every other command leaves its changes uncommitted in your working tree.
 See [Commit and open a PR](../guides/commit-and-pr).
 
 ## Can it change files without asking?
@@ -41,9 +41,9 @@ message with `stop caveman` to turn it off for the session. See
 ## Why do some commands use a different model from the one I picked?
 
 `/plan` and `/fix` use the model you pick with `/models`. `/discuss`, `/improve`,
-`/fix:quick`, and `/pr` set `opencode-go/deepseek-v4.1-flash#max`, while `/commit`
-and `/commit:auto` set `opencode-go/beam-contributor#high`, because those steps
-benefit from stronger reasoning.
+and `/fix:quick` set `opencode-go/deepseek-v4.1-flash#max`, `/commit` and
+`/commit:auto` set `opencode-go/beam-contributor#high`, and `/gh` sets
+`opencode-go/glm-5.3#high`, because those steps benefit from stronger reasoning.
 Edit the `model:` line in the command's file to change it, or remove the line to
 follow the session model. See [Commands](../reference/commands).
 

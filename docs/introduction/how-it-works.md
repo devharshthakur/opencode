@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 Every step that changes something waits for you: the plan waits for `approve`, and
-commits wait for `/commit` or `/pr`. Questions and planning never touch your files.
+commits wait for `/commit` or `/gh`. Questions and planning never touch your files.
 
 ## The building blocks
 
