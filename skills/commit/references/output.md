@@ -62,8 +62,8 @@ Reply `approve c<N>` (or `/approve`) to proceed, or describe changes.
 The `Gate` block is plain text per the
 [approval gate protocol](../../shared/workflow/SKILL.md#approval-gate).
 Substitute the series ID (`c1` first; increment on any change to paths, grouping, or
-messages). For `/commit:auto` and commits inside `/pr`, omit the gate block and proceed
-within approved scope.
+messages). For `/commit:auto` and commits inside `/gh` PR delivery (whose `github` gate shows
+the table), omit the gate block and proceed within approved scope.
 
 ## Standalone result
 
@@ -80,8 +80,8 @@ within approved scope.
 
 Use one row per verified commit. For an empty scope, output only an Item/Value table
 with the row `Result | Nothing to commit.`, then stop.
-Append nothing after the tables. Inside `/pr`, omit this result and hand verified
-commit evidence to the PR workflow; use its result template once.
+Append nothing after the tables. Inside `/gh` PR delivery, omit this result and hand
+verified commit evidence to the PR workflow; use its result template once.
 
 ## Standalone blocker
 

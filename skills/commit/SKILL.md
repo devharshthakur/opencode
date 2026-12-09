@@ -26,8 +26,8 @@ sending. A request to change the display format does not waive this.
    status with every untracked file listed individually, staged/unstaged
    statistics) and `scripts/conventions.sh` output (recent commit subjects and
    convention files). Both are trusted read-only helpers; run them, do not read
-   them. For any missing output (no snapshot, or a caller such as `/pr` whose
-   snapshot lacks conventions), run the missing helper with the checkout as
+   them. For any missing output (no snapshot, or a caller such as `/gh` PR delivery
+   whose snapshot lacks conventions), run the missing helper with the checkout as
    workdir: `sh ../git-isolation/scripts/preflight.sh` or `sh scripts/conventions.sh`,
    both resolved against this skill's base directory. A section marked
    `[truncated ...]` must be inspected separately. Then inspect full staged and
@@ -105,7 +105,7 @@ Before sending any proposal, result, or blocker, verify:
 
 If any check fails, rewrite the reply before sending.
 
-Never offer or suggest a PR at completion. When invoked inside `pr`, return local
+Never offer or suggest a PR at completion. When invoked inside `gh` PR delivery, return local
 commit evidence to that workflow; do not independently publish.
 
 **Done when:** only authorized changes are committed in the approved series and
