@@ -1,6 +1,5 @@
 ---
 description: Repair a small, well-defined issue directly
-model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 

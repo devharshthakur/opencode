@@ -1,6 +1,5 @@
 ---
 description: Discuss a software design with the user and produce a design record, not an implementation plan
-model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 
