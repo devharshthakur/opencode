@@ -16,15 +16,16 @@ Reply `approve r2` (or `/approve`) to proceed, or describe changes.
 The first line names the gate. The second says exactly what approval allows, and
 what it doesn't. The third tells you how to answer.
 
-## Two kinds of gate
+## Three kinds of gate
 
 | Gate | Shown by | IDs | Approving it… |
 | :--- | :--- | :--- | :--- |
 | Plan | `/plan`, `/fix`, `/setup`, and work picked from `/improve` | `r1`, `r2`, … | builds that plan revision |
 | Commit | `/commit` | `c1`, `c2`, … | creates that commit series |
+| GitHub | `/gh` | `g1`, `g2`, … | runs those GitHub operations, such as a merge or PR delivery |
 
-Whenever the plan or commit series changes, the number goes up, and only the newest
-one can be approved.
+Whenever the plan, commit series, or GitHub operations change, the number goes up,
+and only the newest one can be approved.
 
 ## How to approve
 
@@ -45,6 +46,8 @@ Approval covers exactly what the gate says, and nothing more:
   pushes, or pull requests. If the work turns out to need more than the plan, oc
   stops and shows a new revision.
 - **A commit approval** allows creating those commits. It doesn't allow pushing.
+- **A GitHub approval** allows exactly the listed operations on the listed items.
+  If an item changed on GitHub since the gate, oc shows a new gate instead.
 - **An approval is used once.** It never carries over to another gate or a later task.
 
 ## Commands that are their own approval
@@ -55,7 +58,7 @@ Some commands skip the gate, because typing the command is the decision:
 | :--- | :--- |
 | `/quick`, `/fix:quick` | A direct, scoped change in your checkout |
 | `/commit:auto` | Creating local commits |
-| `/pr` | Committing, pushing, and creating or updating a pull request |
+| `/gh` | Reads, and a single additive GitHub write you asked for, after a preview |
 | `/use:worker` | Using building helpers for the current task |
 
 Even these stop for secrets, destructive operations, or a much bigger change than

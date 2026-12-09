@@ -37,45 +37,52 @@ belong to the task, or staged changes outside the scope you gave.
 
 Neither command amends, pushes, or opens a pull request.
 
-## Open a pull request: `/pr`
+## Open a pull request: `/gh`
 
 ```text
-/pr
+/gh open a PR
+/gh open a draft PR into dev
+/gh open a PR from my fork to upstream main
 ```
 
-`/pr` does the whole delivery in one go. It commits any remaining changes, pushes
-a branch, and creates or updates a GitHub pull request. When it's done, it replies
+Ask `/gh` for a pull request in plain words. It works out the target, groups any
+remaining changes into commits, and drafts the title and description. Then it stops
+at a GitHub gate that shows the commit table, the base and head repositories and
+branches, whether it's a draft, and the exact title and body:
+
+```text
+Gate: github g1
+Ready to run PR delivery on owner/repo, without force-push, merge, or issue closure.
+Reply `approve g1` (or `/approve`) to proceed, or describe changes.
+```
+
+Nothing is staged, committed, or pushed until you approve. After approval, oc
+commits, pushes the branch, and creates or updates the pull request. It replies
 with only the PR link.
 
-oc never opens a pull request unless you run `/pr`.
+oc never opens a pull request unless you ask `/gh` and approve its gate. For
+everything else `/gh` does with issues, PRs, releases, and repositories, see
+[Work with GitHub](./github).
 
-### Options
+### What you can say
 
-| Option | Meaning |
+| Say | Meaning |
 | :--- | :--- |
-| `:base=<branch>` | Branch to merge into. Defaults to `main`. |
-| `:remote=<name>` | Remote whose repository receives the PR. Defaults to your push remote, so a fork's parent is never targeted by accident. |
-| `:draft` | Open the PR as a draft. |
-| `:merges` | Allow merge commits in the outgoing history. They're blocked by default. |
-
-Examples:
-
-```text
-/pr :base=dev                      stacked PR onto dev
-/pr :remote=upstream               from your fork to upstream main
-/pr :base=dev :remote=upstream :draft
-```
+| "into `<branch>`" | Branch to merge into. Defaults to `main`. |
+| "to upstream", "to `<remote>`" | Remote whose repository receives the PR. Defaults to your push remote, so a fork's parent is never targeted by accident. |
+| "draft" | Open the PR as a draft. |
+| "allow merge commits" | Allow merge commits in the outgoing history. They're blocked by default. |
 
 ### Branch rules
 
-- On `main`, `/pr` creates a new `feat/` or `fix/` branch for you.
+- On `main`, `/gh` creates a new `feat/` or `fix/` branch for you.
 - On another branch, it reuses that branch only if it started from the base. If
-  not, it stops and suggests the right base, such as `/pr :base=dev`.
-- It blocks on secrets, merge commits (unless you pass `:merges`), and commits by
+  not, it stops and names the right base, such as "open a PR into dev".
+- It blocks on secrets, merge commits (unless you allow them), and commits by
   another author.
 
-It never force-pushes, merges, deploys, closes issues, or creates a fork.
+PR delivery never force-pushes, merges, deploys, closes issues, or creates a fork.
 
 ::: tip Requirements
-`/pr` uses the GitHub CLI. Install `gh` and run `gh auth login` first.
+`/gh` uses the GitHub CLI. Install `gh` and run `gh auth login` first.
 :::
