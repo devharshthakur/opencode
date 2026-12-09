@@ -1,7 +1,9 @@
 # PR target resolution
 
-Syntax: `/pr [:base=<branch>] [:remote=<name>] [:draft] [:merges]`. Resolve in this order; every blocker
-stops before any commit, branch creation, or push, and names the exact fix.
+Resolver arguments: `[:base=<branch>] [:remote=<name>] [:draft] [:merges]`, mapped
+from the user's plain-English `/gh` request and shown in the delivery gate. Resolve
+in this order; every blocker stops before any commit, branch creation, or push,
+and names the exact fix.
 
 These rules are the specification that `../scripts/pr-target.sh` implements. Agents
 run the script instead of applying them by hand; keep the two in sync when either
@@ -59,10 +61,11 @@ list the offending commits.
 The `:merges` argument waives only the merge-commit check, for repositories that do not
 require linear history. A merge commit must still be by the configured identity, and
 every other check (including the branch-ancestry check) still applies. There is no
-override for other authors. When only merge commits offend, the blocker names
-`/pr :merges`.
+override for other authors. When only merge commits offend, the blocker says to
+ask again allowing merge commits (resolver `:merges`).
 
 ## Blocker wording
 
-State the blocker, the observed value, and the exact `/pr` form that would proceed.
-Example: "Branch `my-fix` descends from `dev`, not `main`. Re-run `/pr :base=dev`."
+State the blocker, the observed value, and the plain-English `/gh` request that
+would proceed. Example: "Branch `my-fix` descends from `dev`, not `main`. Ask
+`/gh open a PR into dev`."
