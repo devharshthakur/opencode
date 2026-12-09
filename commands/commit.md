@@ -1,6 +1,6 @@
 ---
 description: Review the commit table before creating small coherent local commits
-model: opencode-go/beam-contributor#high
+model: opencode-go/beam-contributor#xhigh
 subagent: false
 ---
 
@@ -12,4 +12,5 @@ Git snapshot at invocation (read-only preflight plus commit conventions; re-chec
 
 Scope and constraints:
 $ARGUMENTS
+
 <!-- opencode:skill commit workflow -->
