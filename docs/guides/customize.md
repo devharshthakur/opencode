@@ -29,12 +29,9 @@ Some advice for choosing models:
 - `verify` reviews `implement`'s work; a different model family catches more.
 - `title` and `summary` are background jobs; the cheapest model with `low` is fine.
 
-The commands `/discuss`, `/improve`, and `/fix:quick` set
-`opencode-go/deepseek-v4.1-flash#max` in their command files; `/commit` and
-`/commit:auto` set `opencode-go/beam-contributor#high`; `/gh` sets
-`opencode-go/glm-5.3#high`. `/plan`, `/fix`, and the rest
-use the model you pick with `/models`. To change one, edit the `model:` line at the
-top of its file in `commands/`, or remove it to follow the session model.
+Every command uses the model you pick with `/models`; command files don't set
+their own model. Helper agents use the models assigned to them under `agents` in
+`opencode.jsonc`.
 
 Switch the model for the current session at any time with `/models`. The full list
 of agents and default models is in the [configuration reference](/reference/configuration).

@@ -40,14 +40,15 @@ flowchart TB
 | `ui` | Build components, pages, and styles that match your existing design. |
 
 The read-only helpers can't edit files or run commands. `implement` and `ui` can,
-but only after you opt in with `/use:worker`. See [Use workers](/guides/use-workers).
+but only after you opt in with `/use:worker`, or during an `/improve` task. See
+[Use workers](/guides/use-workers).
 
 ## Agents and models are separate
 
 Choosing an agent doesn't choose a model. Your session uses the model you pick with
 `/models`. Each helper uses the model assigned to it in your config, so a review can
-run on a different model from the one that wrote the code. A few commands pick their
-own model, too. See [Customize oc](/guides/customize#models).
+run on a different model from the one that wrote the code. See
+[Customize oc](/guides/customize#models).
 
 ## Rules every agent follows
 
