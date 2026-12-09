@@ -1,6 +1,5 @@
 ---
 description: Review the commit table before creating small coherent local commits
-model: opencode-go/beam-contributor#xhigh
 subagent: false
 ---
 

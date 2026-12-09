@@ -1,6 +1,5 @@
 ---
 description: Explicitly authorize small coherent local commits without routine confirmation
-model: opencode-go/beam-contributor#high
 subagent: false
 ---
 
