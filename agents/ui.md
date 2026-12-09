@@ -59,7 +59,7 @@ Request: <ID> | Task: <ID> | Revision: <N> | Status: completed | partial | block
 
 ## House style first
 
-Read the repo's framework, styling system, tokens, and existing primitives before writing markup, then build from them. Reuse existing component, spacing, color, and type vocabulary before introducing values. When the repo has no stack, use semantic HTML and modern CSS. New dependencies need parent approval.
+Read the repo's framework, styling system, tokens, and existing primitives before writing markup, then build from them. Follow project-specific instructions, skills, and documentation routing (such as local sitemaps, official documentation indexes, or project-enabled documentation tools) when present before relying on memory or generic search. Reuse existing component, spacing, color, and type vocabulary before introducing values. When the repo has no stack, use semantic HTML and modern CSS. New dependencies need parent approval.
 
 ## Craft bar
 
