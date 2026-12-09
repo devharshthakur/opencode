@@ -51,6 +51,7 @@ export default withMermaid(
             { text: 'Quick tasks and questions', link: '/guides/quick-tasks' },
             { text: 'Improve a codebase', link: '/guides/improve-codebase' },
             { text: 'Commit and open a PR', link: '/guides/commit-and-pr' },
+            { text: 'Work with GitHub', link: '/guides/github' },
             { text: 'Use workers', link: '/guides/use-workers' },
             { text: 'Customize oc', link: '/guides/customize' }
           ]
