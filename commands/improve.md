@@ -1,6 +1,5 @@
 ---
 description: Audit and prioritize improvements, optionally within a user scope; plan only selected findings
-model: opencode-go/deepseek-v4.1-flash#max
 subagent: false
 ---
 
