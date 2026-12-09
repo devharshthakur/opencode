@@ -27,7 +27,7 @@ Each is brought in by its command and stays active until you run another one.
 | `setup` | `/setup` | Adapts a documented setup to the current project and plans it. |
 | `create-skill` | `/create:skill` | Designs and writes a project-local skill after you confirm it. |
 | `commit` | `/commit`, `/commit:auto` | Groups changes into small commits that follow the project's conventions. |
-| `pr` | `/pr` | Prepares commits, pushes a verified branch, and creates or updates the PR. |
+| `gh` | `/gh` | Runs GitHub operations through tiered previews and `github` gates, including PR delivery from local work. |
 | `worker` | `/use:worker` | Turns on helper agents for the current task. |
 
 All of these are hidden.
@@ -86,7 +86,12 @@ project.
 | `skills/fix/scripts/diagnostic-env.py` | `/fix` | Copies your current files into a disposable folder for investigation. |
 | `skills/git-isolation/scripts/preflight.sh` | Approved work | Checks the checkout state before any edit. |
 | `skills/commit/scripts/conventions.sh` | `/commit`, `/commit:auto` | Shows recent commit subjects and any commit convention files. |
-| `skills/pr/scripts/pr-target.sh` | `/pr` | Resolves the base branch and target repository. |
+| `skills/gh/scripts/pr-target.sh` | `/gh` | Resolves the base branch and target repository for PR delivery. |
+| `skills/gh/scripts/context.sh` | `/gh` | Works out which repository to act on and your access to it. |
+| `skills/gh/scripts/item.sh` | `/gh` | Shows the current state of issues and pull requests, with a fingerprint to spot later changes. |
+| `skills/gh/scripts/merge-plan.sh` | `/gh` | Picks the merge method, lists what blocks a merge, and decides which branches to delete. |
+| `skills/gh/scripts/contrib.sh` | `/gh` | Finds a project's contribution guides, templates, AI-use rules, and possible duplicates. |
+| `skills/gh/scripts/review.sh` | `/gh` | Summarizes a pull request's changed files, reviews, checks, and open review threads. |
 
 ## Where skills live
 

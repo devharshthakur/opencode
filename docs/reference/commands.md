@@ -10,7 +10,7 @@ choosing one, see [Choosing a command](../guides/).
 | [`/ask`](#ask) | Answer a question about the project | No |
 | [`/discuss`](#discuss) | Talk through a design and write a design record | Only the design record, if you agree |
 | [`/plan`](#plan) | Plan a change, then build it after approval | After approval |
-| [`/approve`](#approve) | Approve the pending plan or commit gate | Continues the approved work |
+| [`/approve`](#approve) | Approve the pending plan, commit, or GitHub gate | Continues the approved work |
 | [`/quick`](#quick), `/qk` | Do a task straight away, no plan | Yes |
 | [`/fix`](#fix) | Investigate a bug, then repair it after approval | After approval |
 | [`/fix:quick`](#fix-quick) | Repair a small, known bug straight away | Yes |
@@ -20,7 +20,7 @@ choosing one, see [Choosing a command](../guides/).
 | [`/use:worker`](#use-worker) | Let helper agents build the current task | Follows the task's rules |
 | [`/commit`](#commit) | Propose commits, then create them after approval | Commits only |
 | [`/commit:auto`](#commit-auto) | Create commits straight away | Commits only |
-| [`/pr`](#pr) | Commit, push, and open or update a pull request | Commits, pushes, PR |
+| [`/gh`](#gh) | GitHub work: issues, PRs, reviews, releases, Actions, repos | Writes only after a preview or gate |
 
 Arguments start with `:` and come before any other text, as in
 `/plan :worktree Add dark mode`. oc rejects unknown or repeated arguments and lists
@@ -76,11 +76,12 @@ See [Isolation](../concepts/isolation) and the
 /approve [:brief] [<gate-id>]
 ```
 
-Approves the pending gate. It's the same as typing `approve r1` or `approve c1`.
+Approves the pending gate. It's the same as typing `approve r1`, `approve c1`, or
+`approve g1`.
 Without an ID, it works only when exactly one gate is pending.
 
 `:brief` approves a plan gate but, instead of building, writes a self-contained
-brief for another model to execute. It can't be used on a commit gate. See
+brief for another model to execute. It can't be used on a commit or GitHub gate. See
 [Approval gates](../concepts/approval-gates).
 
 - **Skill:** `workflow`
@@ -181,7 +182,8 @@ delivery rules still apply. It ends when the task ends. See
 
 ## Delivery
 
-None of the commands above commit or push. Only these three do.
+None of the commands above commit or push. Only these three do, and `/gh` only
+after you approve its gate.
 
 ### `/commit`
 
@@ -209,21 +211,25 @@ gave. It never amends or pushes.
 - **Model:** `opencode-go/beam-contributor#high`
 - **Skill:** `commit`
 
-### `/pr`
+### `/gh`
 
 ```text
-/pr [:base=<branch>] [:remote=<name>] [:draft] [:merges]
+/gh [:repo=<owner>/<name>] [<request>]
 ```
 
-Prepares the branch, commits, pushes, and creates or updates a GitHub pull request.
-On success, it replies with only the PR link.
+Runs GitHub operations with the GitHub CLI from a plain-English request: issues,
+pull requests, reviews, merges, releases, Actions runs, repositories, forks, and a
+triage overview. Reads run straight away. A single additive write you asked for
+runs after a preview. Merges, bulk changes, and PR delivery from local work wait
+for a `github` gate (`g1`, `g2`, …), and irreversible operations get one gate each.
 
-Each argument at most once, in any order; any other text is rejected. The
-arguments, defaults, and branch rules are explained in
-[Commit and open a PR](../guides/commit-and-pr#open-a-pull-request-pr).
+PR delivery commits, pushes, and creates or updates the PR, then replies with only
+the link. Without `:repo=`, `/gh` uses the GitHub CLI's default repository. Bare
+`/gh` asks what to do. See [Work with GitHub](../guides/github) and
+[Commit and open a PR](../guides/commit-and-pr#open-a-pull-request-gh).
 
-- **Model:** `opencode-go/deepseek-v4.1-flash#max`
-- **Skill:** `pr`
+- **Model:** `opencode-go/glm-5.3#high`
+- **Skill:** `gh`, `workflow`
 
 ## Where commands live
 
