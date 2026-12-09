@@ -7,13 +7,13 @@
     "docs:docker": "docker compose up -d --build"
   },
   "dependencies": {
-    "@opencode/plugin": "2.4.4"
+    "@opencode/plugin": "2.5.0"
   },
   "devDependencies": {
     "mermaid": "11.17.2",
     "vitepress": "1.6.4",
     "vitepress-plugin-mermaid": "2.0.17",
-    "@types/node": "26.6.6"
+    "@types/node": "26.6.11"
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
