@@ -55,12 +55,15 @@ grep skill-attach ~/.local/share/opencode/log/opencode.log
 
 Running the command again re-pins its skills.
 
-## `/pr` fails
+## `/gh` fails
 
 - Install the GitHub CLI and sign in: `gh auth login`.
-- If `/pr` stops because the branch didn't start from `main`, pass the right base,
-  such as `/pr :base=dev`.
-- If it reports merge commits, rebase or pass `:merges`.
+- If `/pr` is no longer found, use `/gh open a PR` instead.
+- If PR delivery stops because the branch didn't start from `main`, name the right
+  base, such as `/gh open a PR into dev`.
+- If it reports merge commits, rebase or ask it to allow merge commits.
+- If it asks which repository to use, pass `:repo=owner/name` or run
+  `gh repo set-default`.
 
 See [Commit and open a PR](../guides/commit-and-pr#branch-rules).
 
