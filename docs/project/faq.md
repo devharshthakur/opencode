@@ -38,14 +38,12 @@ The `caveman` skill keeps replies brief without dropping technical detail. Start
 message with `stop caveman` to turn it off for the session. See
 [Customize oc](../guides/customize#reply-style).
 
-## Why do some commands use a different model from the one I picked?
+## Why do helpers use a different model from the one I picked?
 
-`/plan` and `/fix` use the model you pick with `/models`. `/discuss`, `/improve`,
-and `/fix:quick` set `opencode-go/deepseek-v4.1-flash#max`, `/commit` and
-`/commit:auto` set `opencode-go/beam-contributor#high`, and `/gh` sets
-`opencode-go/glm-5.3#high`, because those steps benefit from stronger reasoning.
-Edit the `model:` line in the command's file to change it, or remove the line to
-follow the session model. See [Commands](../reference/commands).
+Commands use the model you pick with `/models`. Helper agents use the models
+assigned to them under `agents` in `opencode.jsonc`, so a search, review, or
+implementation step can run on a different model from your session. Change those
+in `opencode.jsonc`. See [Agents](../reference/agents).
 
 ## Which models do I need?
 

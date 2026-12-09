@@ -17,8 +17,7 @@ Then run `/reload` in OpenCode.
 ## "Model not found" or provider errors
 
 The sample assigns models you may not have access to. Open `opencode.jsonc` and
-replace each model under `agents` with one you can use. Remember the commands that
-set their own model, too: see [Commands](../reference/commands).
+replace each model under `agents` with one you can use.
 
 ## Context7 errors on every request
 
@@ -93,3 +92,6 @@ npm run docs:dev
 ```
 
 The site opens at `http://localhost:5173/opencode/`.
+
+For a Dockerized preview instead, run `npm run docs:docker`; the site opens at
+`http://localhost:4173/opencode/`.
