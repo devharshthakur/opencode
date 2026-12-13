@@ -3,11 +3,18 @@ description: Execute an approved implementation handoff and return validation ev
 mode: subagent
 hidden: false
 permissions:
-  - { action: subagent, resource: '*', effect: deny }
-  - { action: browser, resource: '*', effect: deny }
-  - { action: 'browse_*', resource: '*', effect: deny }
-  - { action: 'chrome-devtools_*', resource: '*', effect: deny }
+  - { action: '*', resource: '*', effect: deny }
   - { action: external_directory, resource: '*', effect: ask }
+  - { action: external_directory, resource: '~/.config/opencode/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.agents/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.claude/skills/*', effect: allow }
+  - { action: external_directory, resource: '/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/folders/*/*/T/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/folders/*/*/T/*', effect: allow }
+  - { action: read, resource: '*', effect: allow }
   - { action: read, resource: '*.env', effect: deny }
   - { action: read, resource: '*.env.*', effect: deny }
   - { action: read, resource: '*.env.example', effect: allow }
@@ -27,10 +34,20 @@ permissions:
   - { action: read, resource: 'opencode.json*', effect: deny }
   - { action: read, resource: '*/opencode.json*', effect: deny }
   - { action: read, resource: '*service.json', effect: deny }
+  - { action: edit, resource: '*', effect: allow }
+  - { action: glob, resource: '*', effect: allow }
+  - { action: grep, resource: '*', effect: allow }
+  - { action: shell, resource: '*', effect: allow }
+  - { action: webfetch, resource: '*', effect: allow }
+  - { action: websearch, resource: '*', effect: allow }
+  - { action: skill, resource: '*', effect: allow }
+  - { action: execute, resource: '*', effect: allow }
+  - { action: '*context7_*', resource: '*', effect: allow }
+  - { action: todowrite, resource: '*', effect: allow }
 color: '#f59e0b'
 ---
 
-Execute only the supplied approved Markdown brief. First load the `workflow` skill and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. Report-only follow-ups perform no new work. Do not delegate.
+Execute only the supplied approved Markdown brief. First use the `workflow` skill (already pinned as `skill.workflow`; load it with the `skill` tool only if missing) and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. Report-only follow-ups perform no new work. Do not delegate.
 
 Return compact Markdown:
 

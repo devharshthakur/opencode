@@ -5,6 +5,15 @@ hidden: false
 permissions:
   - { action: '*', resource: '*', effect: deny }
   - { action: external_directory, resource: '*', effect: ask }
+  - { action: external_directory, resource: '~/.config/opencode/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.agents/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.claude/skills/*', effect: allow }
+  - { action: external_directory, resource: '/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/folders/*/*/T/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/folders/*/*/T/*', effect: allow }
   - { action: read, resource: '*', effect: allow }
   - { action: read, resource: '*.env', effect: deny }
   - { action: read, resource: '*.env.*', effect: deny }
@@ -32,12 +41,14 @@ permissions:
   - { action: webfetch, resource: '*', effect: allow }
   - { action: websearch, resource: '*', effect: allow }
   - { action: skill, resource: '*', effect: allow }
+  - { action: execute, resource: '*', effect: allow }
+  - { action: '*context7_*', resource: '*', effect: allow }
   - { action: todowrite, resource: '*', effect: allow }
   - { action: generate_image, resource: '*', effect: allow }
 color: '#ec4899'
 ---
 
-Execute only the supplied approved Markdown brief. First load the `workflow` skill and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary UI choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. Report-only follow-ups perform no new work. Do not delegate.
+Execute only the supplied approved Markdown brief. First use the `workflow` skill (already pinned as `skill.workflow`; load it with the `skill` tool only if missing) and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary UI choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. Report-only follow-ups perform no new work. Do not delegate.
 
 Return compact Markdown:
 
@@ -75,4 +86,4 @@ Every surface you build or change meets all of these:
 
 ## Verify
 
-Start the dev server, build, and run the repo's existing lint and test commands to confirm the surface renders and type-checks. Record the actual commands and decisive output in your evidence report, and state plainly what you could not confirm and why.
+Run the repo's existing type-check, build, lint, and test commands to confirm the surface builds cleanly. You do not have browser tools: report visual layout, responsive viewport, contrast, and live browser rendering checks as unverified for the parent unless covered by automated tests. Start a dev server only if needed for non-browser checks (such as SSR HTML inspection), and follow `workflow` Resources to record its identity and port and stop it before returning. Record actual commands and decisive output in your evidence report, and state plainly what you could not confirm and why.
