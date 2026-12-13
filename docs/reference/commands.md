@@ -16,7 +16,7 @@ choosing one, see [Choosing a command](../guides/).
 | [`/fix:quick`](#fix-quick) | Repair a small, known bug straight away | Yes |
 | [`/improve`](#improve) | Audit the codebase and plan selected fixes | After approval |
 | [`/setup`](#setup) | Adapt a setup guide to the project | After approval |
-| [`/create:skill`](#create-skill) | Create a skill | After you confirm the design |
+| [`/create:skill`](#create-skill) | Create a skill | After approval |
 | [`/use:worker`](#use-worker) | Let helper agents build the current task | Follows the task's rules |
 | [`/commit`](#commit) | Propose commits, then create them after approval | Commits only |
 | [`/commit:auto`](#commit-auto) | Create commits straight away | Commits only |
@@ -67,7 +67,7 @@ Without an argument, the work happens in your current checkout. `:branch` or
 See [Isolation](../concepts/isolation) and the
 [plan options](../guides/plan-and-build#options).
 
-- **Skill:** `plan`, `workflow`
+- **Skill:** `plan`, `planning`, `workflow`
 
 ### `/approve`
 
@@ -111,7 +111,7 @@ focus. The depth and focus options are listed in
 [Improve a codebase](../guides/improve-codebase#options). Helper agents are allowed
 for `/improve` work without `/use:worker`.
 
-- **Skill:** `codebase-improve`, `plan`, `workflow`
+- **Skill:** `codebase-improve`, `plan`, `planning`, `workflow`
 
 ### `/setup`
 
@@ -122,7 +122,7 @@ for `/improve` work without `/use:worker`.
 Reads a setup guide, checks it against the project's existing tools and versions,
 and plans the changes. Approving applies them in your current checkout, uncommitted.
 
-- **Skill:** `setup`, `workflow`
+- **Skill:** `setup`, `planning`, `workflow`
 
 ### `/create:skill`
 
@@ -130,12 +130,12 @@ and plans the changes. Approving applies them in your current checkout, uncommit
 /create:skill <what the skill should do>
 ```
 
-Asks questions, proposes a design, and writes the skill after you confirm it. The
-default location is the current project's `.opencode/skills/<id>/SKILL.md`. Ask
-explicitly for the global `skills/` folder. It asks before replacing an existing
-skill.
+Asks questions, proposes a skill design plan behind a plan gate, and writes the
+skill after approval. The default location is the current project's
+`.opencode/skills/<id>/SKILL.md`. Ask explicitly for the global `skills/` folder.
+It asks before replacing an existing skill.
 
-- **Skill:** `create-skill`
+- **Skill:** `create-skill`, `workflow`
 
 ## Direct work
 

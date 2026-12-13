@@ -12,7 +12,7 @@ request small.
 | Skill | What it does |
 | :--- | :--- |
 | `caveman` | Short, direct replies that keep every technical detail. Turn it off with `stop caveman` or `normal mode`. |
-| `ponytail` | Smallest complete change: reuse before writing, delete before adding, and finish every caller a change touches. Adapted from DietrichGebert/ponytail (MIT). Hidden. |
+| `ponytail` | Smallest complete change: reuse before writing, delete before adding, and finish every caller a change touches. Pinned on editing agents (`dev`, `implement`, `ui`). Adapted from DietrichGebert/ponytail (MIT). Hidden. |
 
 ## Command skills
 
@@ -25,7 +25,7 @@ Each is brought in by its command and stays active until you run another one.
 | `codebase-improve` | `/improve` | Audits the codebase, prioritizes findings, and plans the ones you pick. |
 | `discuss` | `/discuss` | Runs a design conversation and produces a design record. |
 | `setup` | `/setup` | Adapts a documented setup to the current project and plans it. |
-| `create-skill` | `/create:skill` | Designs and writes a project-local skill after you confirm it. |
+| `create-skill` | `/create:skill` | Designs a project-local skill and writes it after plan-gate approval. |
 | `commit` | `/commit`, `/commit:auto` | Groups changes into small commits that follow the project's conventions. |
 | `gh` | `/gh` | Runs GitHub operations through tiered previews and `github` gates, including PR delivery from local work. |
 | `worker` | `/use:worker` | Turns on helper agents for the current task. |
@@ -34,11 +34,12 @@ All of these are hidden.
 
 ## Shared skills
 
-Used by the command skills. All three are hidden.
+Used by the command skills. All four are hidden.
 
 | Skill | What it does |
 | :--- | :--- |
-| `workflow` | Brought in by `/approve`, and loaded by the other command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
+| `workflow` | Brought in by `/approve`, auto-pinned on `implement`/`ui` workers, and used by command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
+| `planning` | Shared discovery boundaries, clarification rounds, and approval-ready plan format, pinned by `/plan`, `/setup`, and `/improve`. |
 | `agent-handoff` | How `dev` writes briefs for helpers and checks what they send back. |
 | `git-isolation` | Creates the approved branch or worktree before any edit. Never commits or pushes. |
 
@@ -61,7 +62,7 @@ Hidden; loaded by exact name for the matching tool.
 
 | Skill | Used for |
 | :--- | :--- |
-| `smoke-test` | Smoke testing a web app using whichever browser tool is connected (`browse` MCP, built-in `browser`, or Chrome DevTools MCP). |
+| `browser-check` | Generic browser verification pass using whichever browser tool is connected (`browse` MCP, built-in `browser`, or Chrome DevTools MCP) when no project-local `smoke-test` skill defines the full procedure. |
 | `tanstack-cli` | The TanStack CLI: scaffolding apps, add-ons, and docs lookups. |
 | `chrome-devtools` | Debugging and automating pages through the Chrome DevTools MCP server. |
 | `chrome-devtools-cli` | Scripting Chrome DevTools from the shell. |
@@ -73,7 +74,7 @@ Hidden; loaded by exact name for the matching tool.
 | `troubleshooting` | Chrome DevTools MCP connection problems. |
 
 The Chrome DevTools skills live in `skills/chrome-dev-tools/` and are used when the
-`chrome-devtools` MCP server (disabled in the sample config) is enabled; `smoke-test`
+`chrome-devtools` MCP server (disabled in the sample config) is enabled; `browser-check`
 also works directly with `browse` MCP or OpenCode Desktop's built-in `browser`.
 
 ## Helper scripts
