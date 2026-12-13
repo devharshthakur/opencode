@@ -1,6 +1,6 @@
 # Exploration brief
 
-Request: <unique ID> | Task: <stable ID> | Role: <explore | planner>
+Request: <unique ID> | Task: <stable ID> | Role: explore
 Working directory: <absolute path>
 
 ## Questions

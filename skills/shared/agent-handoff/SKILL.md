@@ -19,15 +19,16 @@ and scopes, launch them concurrently, and keep working or end the turn. Resume a
 known child for a targeted gap; use a fresh child for an independent check.
 Use the configured agent model: no override, no fallback.
 
-`explore` (Beam Contributor model) may train on prompts and is not
-zero-data-retention: keep secrets and sensitive content out of briefs.
+`explore` may run on a non-zero-data-retention or training-enabled model:
+keep secrets and sensitive content out of briefs.
 
 ## Brief
 
 Send self-contained Markdown as the `subagent.prompt`: no fence, JSON, or
-transcript. Use [explore](templates/explore.md) for `explore` and `planner`,
-[verify](templates/verify.md), or [implement](templates/implement.md) for
-`implement`/`ui`. Adapt sections; replace every placeholder. Keep:
+transcript. Use [explore](templates/explore.md) for `explore`,
+[planner](templates/planner.md) for `planner`, [verify](templates/verify.md),
+or [implement](templates/implement.md) for `implement`/`ui`. Adapt sections;
+replace every placeholder. Keep:
 
 - Identity: unique request ID per dispatch, stable task ID, role, working directory.
 - Boundaries: literal repository-relative paths, directory prefixes ending in `/`,
