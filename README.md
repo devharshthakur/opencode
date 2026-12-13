@@ -32,9 +32,10 @@ a project. The [install guide](https://devharshthakur.github.io/opencode/introdu
 covers API keys and a first check.
 
 > [!WARNING]
-> The `dev` agent is allowed every tool, and the shipped `cli.json` accepts
-> permission prompts automatically. The sample's `explore` model is not
-> zero-data-retention. Review
+> The sample's `explore` model is not zero-data-retention. Global `policies`
+> hard-deny secret reads and force-pushing, and `cli.json` prompts on `ask` rules,
+> but unlocked `dev` sessions can still edit project files and run shell commands.
+> Review
 > [Configuration](https://devharshthakur.github.io/opencode/reference/configuration)
 > before working on private code.
 
