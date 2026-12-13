@@ -6,7 +6,7 @@ mutations. A standalone copy is not a process, network, or data sandbox.
 
 ## Prepare and copy
 
-1. Load `cleanup`. Record task/source identity, original status/index/HEAD,
+1. Load `workflow` (Resources). Record task/source identity, original status/index/HEAD,
    relevant file-content evidence, and a new destination under approved temporary
    storage. Keep the source quiescent; if concurrent edits occur, reconcile and
    recreate only with known ownership. Do not freeze or move user changes.
@@ -84,7 +84,7 @@ Then run:
 The helper rejects mismatched identity/token, symlink destinations, and source
 overlap. It removes only that exact environment and verifies absence. These guards
 do not replace the caller's ownership and resource checks. Separately remove
-other recorded disposable artifacts under `cleanup`. Verify original source,
+other recorded disposable artifacts under `workflow` Resources. Verify original source,
 index, HEAD/branch, and relevant contents remain unchanged relative to the
 checkpoint, allowing only independently attributable user edits. Never restore
 differences with reset/clean; reconcile unexpected changes instead.

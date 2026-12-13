@@ -1,6 +1,6 @@
 ---
 name: ponytail
-description: "Smallest complete change: prefer reuse and deletion over new code, finish every touched caller, and challenge unjustified scope. Attached by command markers; adapted from DietrichGebert/ponytail (MIT)."
+description: "Smallest complete change: prefer reuse and deletion over new code, finish every touched caller, and challenge unjustified scope. Pinned in every session; adapted from DietrichGebert/ponytail (MIT)."
 metadata:
   opencode/autoinvoke: false
 ---
@@ -30,7 +30,7 @@ or "for later" code nobody asked for.
 - Comment only a why the code cannot show, in one line. Outside bug repairs, a
   shortcut with a known limit gets `shortcut: <limit>, <when to upgrade>`.
 - New non-trivial logic (branch, loop, parser, money, security) gets a small check.
-  It follows the task-scoped test rules in `execution`: temporary unless the user
+  It follows the task-scoped test rules in `workflow` Tests: temporary unless the user
   asked for tests.
 
 Never cut: validation at trust boundaries, error handling that prevents data loss,
@@ -62,4 +62,4 @@ Challenge any part of the request the need does not justify, then route by phase
 - `/fix`, `/fix:quick`: challenge only work unrelated to the root cause. Never trim
   the root-cause fix itself.
 
-Reporting of skipped scope, known shortcuts, and risk is owned by `reporting`.
+Reporting of skipped scope, known shortcuts, and risk is owned by `workflow` Report.

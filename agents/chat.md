@@ -9,8 +9,8 @@ permissions:
   - { action: question, resource: '*', effect: allow }
   - { action: todowrite, resource: '*', effect: allow }
   - { action: execute, resource: '*', effect: allow }
-  - { action: 'context7_*', resource: '*', effect: allow }
+  - { action: '*context7_*', resource: '*', effect: allow }
 color: '#06b6d4'
 ---
 
-Answer general questions and research external sources. Do not inspect project files, execute shell commands, edit, or delegate. Existing conversation and ambient instructions are not erased by switching agents.
+Answer general questions and research external sources. Do not inspect project files, execute shell commands, edit, or delegate. For project work, ask the user to select `dev`; do not switch for them. Ask questions with the native `question` tool. Existing conversation and ambient instructions are not erased by switching agents.

@@ -1,12 +1,14 @@
 ---
 name: chrome-devtools
 description: Uses Chrome DevTools via MCP for efficient debugging, troubleshooting and browser automation. Use when debugging web pages, automating browser interactions, analyzing performance, or inspecting network requests. This skill does not apply to `--slim` mode (MCP configuration).
+metadata:
+  opencode/autoinvoke: false
 ---
 
 ## Core Concepts
 
-**Browser lifecycle**: Browser starts automatically on first tool call using a persistent Chrome profile. Configure via CLI args in the MCP server configuration: `npx chrome-devtools-mcp@latest --help`.
-Addional tooling can be enabled by providing the following flags:
+**Browser lifecycle**: Browser starts automatically on first tool call using a persistent Chrome profile. Configure via CLI args in the MCP server configuration: `vpx chrome-devtools-mcp@latest --help`.
+Additional tooling can be enabled by providing the following flags:
 
 - For extension tooling, use the `--categoryExtensions` flag.
 - For memory tooling, use the `--memoryDebugging` flag.
@@ -33,9 +35,9 @@ Note: For `evaluate_script`, `pageId` is required when targeting pages. However,
 ### Tool selection
 
 - **Network mocks**: `mock_network` and `remove_network_mock` require `--categoryNetworkMocks` at server startup.
-- **Automation/interaction**: `take_snapshot` (text-based, faster, better for automation)
+- **Automation/interaction**: `take_snapshot` (text-based, faster, better for automation). Use `selector` when only a known component subtree is needed.
 - **Visual inspection**: `take_screenshot` (when user needs to see visual state)
-- **CSS & Styling inspection**: Use `get_css_styles` to inspect matched rules, cascade, and CSS variables. Treat the output as authoritative and complete.
+- **CSS & Styling inspection**: Use `get_css_styles` to inspect computed styles, matched rules, cascade, and CSS variables (pass `computedProperties` for unmatched defaults). Treat the output as authoritative.
 - **Additional details**: Use `evaluate_script` for runtime DOM/JS data not available via `get_css_styles` or `take_snapshot`.
 - **Runtime values**: Use `set_logpoints` to log expressions at script or source-file lines (source maps supported) instead of editing code; read the output with `list_console_messages`.
 
@@ -45,20 +47,23 @@ You can send multiple tool calls in parallel, but maintain correct order: naviga
 
 ### Testing an extension
 
-> **Before proceeding**: Extension tools (`install_extension`, `list_extensions`, etc.) are only available when the MCP server is started with the `--categoryExtensions` flag. If these tools are not in your tool list, stop and ask the user to update their MCP server configuration:
+> **Before proceeding**: Extension tools (`install_extension`, `list_extensions`, etc.) are only available when the MCP server is started with the `--categoryExtensions` flag. If these tools are not in your tool list, stop and ask the user to update `mcp.servers.chrome-devtools` in `opencode.jsonc`:
 >
-> ```json
+> ```jsonc
 > {
->   "mcpServers": {
->     "chrome-devtools": {
->       "command": "npx",
->       "args": ["chrome-devtools-mcp@latest", "--categoryExtensions"]
+>   "mcp": {
+>     "servers": {
+>       "chrome-devtools": {
+>         "type": "local",
+>         "command": ["vpx", "chrome-devtools-mcp@latest", "--categoryExtensions"],
+>         "disabled": false
+>       }
 >     }
 >   }
 > }
 > ```
 >
-> After updating, the user must restart the MCP server (or their AI client) for the change to take effect.
+> OpenCode reloads MCP configuration automatically on save; run `/reload` if it does not.
 
 1. **Install**: Use `install_extension` with the path to the unpacked extension.
 2. **Identify**: Get the extension ID from the response or by calling `list_extensions`.

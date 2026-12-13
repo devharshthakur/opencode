@@ -9,7 +9,7 @@ metadata:
 
 Use only when the user explicitly invokes `/use:worker` or `@worker`. That
 invocation directly authorizes task-scoped worker execution under the
-[`execution` skill](../shared/execution/SKILL.md#execution-mode-and-authority),
+[`workflow` Authority](../shared/workflow/SKILL.md#authority),
 which defines the authority rules; do not ask for a separate confirmation. No
 command or workflow may invoke this skill to grant itself authority. Keep the
 current session and model.

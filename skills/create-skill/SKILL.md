@@ -70,7 +70,8 @@ summary. Use the project's existing frontmatter convention; otherwise use
 `metadata.opencode/autoinvoke: false` for hidden skills and omit it for
 model-invoked skills. Do not set conflicting invocation fields.
 
-Present a compact **skill design plan**:
+Present a compact **skill design plan** using `## Plan: Create skill <id>` and
+`Revision: r<N>` (starting at `r1`):
 
 - target path and ID;
 - invocation mode and frontmatter;
@@ -79,12 +80,18 @@ Present a compact **skill design plan**:
 - validation checks.
 
 For an existing target, show the current files and the proposed additive changes.
-Never overwrite or delete existing files without explicit approval. End with:
+Never overwrite or delete existing files without explicit approval. End with the
+[plan gate](../shared/workflow/SKILL.md#plan-gates) for local execution:
 
-> Reply `create` to write these files, or describe changes.
+```text
+Gate: plan r<N>
+Ready to implement revision <N> locally, without isolation, commits, or publishing.
+Reply `approve r<N>` (or `/approve`) to proceed, or describe changes.
+```
 
-Completion: the user has confirmed the exact design. Changed files, scope, or
-invocation mode require renewed confirmation.
+Completion: the user has approved the exact revision through `approve r<N>` or
+`/approve`. Changed files, scope, or invocation mode increment the revision and
+require renewed approval.
 
 ## 4. Create
 

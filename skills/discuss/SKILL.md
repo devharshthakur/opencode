@@ -13,9 +13,9 @@ Request the topic if missing. Keep the selected model.
 
 ## Boundary
 
-Read-only like `/ask`: native reads and search, read-only documentation
-(Context7 first), and bounded [exploration](../shared/exploration.md) only when
-delegation avoids substantial reading. No shell execution, edits, installs, Git
+Read-only like `/ask`: native reads and search, read-only documentation (follow
+project documentation routing when defined, otherwise Context7 first), and
+bounded [agent-handoff](../shared/agent-handoff/SKILL.md) only when delegation avoids substantial reading. No shell execution, edits, installs, Git
 mutations, implementation dispatch, or external mutation. Tool permissions and
 denials still apply.
 
@@ -28,8 +28,8 @@ no implementation authority. There is no `Gate:` block, and `approve d<N>` or
 1. **Frame.** Discover facts first (code, config, docs, existing designs). Then
    settle what remains open: problem, actors, constraints, non-goals, quality
    attributes (security, scale, latency, cost), and what "good" means. Follow the
-   [clarification rounds](../shared/planning.md#clarification-rounds) and the
-   [question style](../../AGENTS.md#question-style). Never ask what can be found.
+   [clarification rounds](../shared/planning/SKILL.md#clarification-rounds) and the
+   question style in the `dev` agent prompt. Never ask what can be found.
 2. **Ground.** Read the existing stack, patterns, and conventions. Consult current
    official documentation for each external library or API the design relies on.
 3. **Decide one topic at a time.** For each design decision, give two to three
@@ -79,5 +79,5 @@ in the current project, using the question style. Write only after an explicit y
 
 The user starts `/plan` separately, naming the design file or the revision `d<N>`.
 `/plan` treats that design's decisions as settled input
-([shared planning procedure](../shared/planning.md)). Do not start implementation
+([shared planning procedure](../shared/planning/SKILL.md)). Do not start implementation
 or planning from `/discuss`.

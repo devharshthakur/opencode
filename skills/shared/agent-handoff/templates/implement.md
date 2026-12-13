@@ -1,38 +1,28 @@
-# Implementation handoff
+# Implementation brief
 
-## Identity
-Request: <unique ID> | Task: <stable ID> | Role: implement
+Request: <unique ID> | Task: <stable ID> | Role: <implement | ui>
 Working directory: <absolute path>
-Approved plan revision: <title/revision> | Assigned phases: <IDs>
-Execution: <new work | continuation> | Worker session/checkpoint: <none, or verified attributable state>
+Plan: <title> revision <N> | Assigned: <Todo IDs> | Mode: <new | continuation of session ID>
 
-## Outcome
-<Current behavior, desired behavior, motivation.>
-
-## Authority and boundaries
-Approval: <actual approval text and the revision/phases it covers>
-Worker-use authority: <explicit opt-in and task boundary, or /improve origin>
+## Authority
+Approval: <the user's actual approval text>
+Worker authority: <`/use:worker`, `@worker`, or `/improve` origin, and task boundary>
 Scope: <literal paths and exclusions>
 Preserve: <existing changes and invariants>
-Operation limits: <editing, branch/worktree, stage/commit/push/PR limits>
-Execution setup: <`execution` skill; single or sequential per-todo worker; original checkout; isolation/base intent; no worker replay>
-Authorized skills: <IDs with their written triggers>
+Limits: <isolation/base; no staging, commits, push, or PRs>
+Skills: <IDs with their triggers>
 
-## Relevant context
-<Decisive evidence with IDs/provenance, entry points, dependencies, limits.>
+## Outcome
+<Current behavior, desired behavior, why.>
 
-## Assigned plan
-Approved assignment: <exact assigned phases/outcomes; keep revision, IDs, order, acceptance, limits>
-- T1 [pending], phase <ID>: <steps within the approved assignment>
-Fixed decisions: <required approach/invariants>
-Worker discretion: <ordinary choices within boundaries>
+## Plan
+- T1: <approved outcome and steps>
+Fixed decisions: <required approach>
+Discretion: <ordinary choices left to the worker>
 
 ## Acceptance and validation
 - A1: <observable criterion>
-- V1: <command/check, expected result, criteria covered>
+- V1: <command, expected result, criteria covered>
 
-## Stop conditions
-<Return unresolved requirements and questions to the parent, with a recommended answer.>
-
-## Requested return
-Use [implementation result](implement-result.md). Compact, self-contained evidence.
+## Context
+<Decisive evidence, entry points, limits.>

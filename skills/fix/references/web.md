@@ -20,24 +20,30 @@ web services, databases, or web storage. Core `fix` remains project-agnostic.
   task-owned configuration/data and a local-only listener. Record identity/port.
 - Account for browser cookies, sessions, local storage, service workers, and
   downloads. Prefer a separate task-owned browser context/profile when supported;
-  a new tab alone is not isolated storage. If isolation is unavailable, disclose
-  the limitation and resolve access before using sensitive sessions. Never clear
-  the user's browser data for cleanup.
+  a new tab alone is not isolated storage. `browse` MCP drives the user's real
+  browser profile (real logins, cookies, and storage), so disclose the shared
+  profile before testing sensitive sessions, use only task-opened tabs, close
+  them when finished, and never clear the user's browser data for cleanup.
 
 ## Select methods only when needed
 
-- Use `smoke-test` for a broad, shallow browser pass. Follow its server reuse,
-  Chrome DevTools MCP, evidence, and no-unrequested-repair rules. Its default
-  ports are not proof the server belongs to this diagnostic environment; resolve
-  a target mismatch before running it, rather than silently starting a second app.
+- Use `browser-check` (or a project-local `smoke-test` skill if the project defines
+  one) for a broad, shallow browser pass. Follow its server reuse,
+  connected browser (`browse` MCP, built-in `browser`, or Chrome DevTools MCP),
+  evidence, and no-unrequested-repair rules. Its default ports are not proof the
+  server belongs to this diagnostic environment; resolve a target mismatch before
+  running it, rather than silently starting a second app.
 - Use focused temporary requests/tests/harnesses to discriminate causes when a
   smoke pass cannot. Capture actual commands/results; do not equate a passing
   entry page with regression coverage.
-- Load `chrome-devtools` for browser investigation; `cookie-debugging`,
-  `a11y-debugging`, `debug-optimize-lcp`, or `memory-leak-debugging` only for their
-  specific symptoms. Load `troubleshooting` on browser connection/target failures.
-- Load `modern-web-guidance` before HTML/CSS/client-side JavaScript work at its
-  stated trigger, and current library documentation when relying on external APIs.
+- Use whichever browser tool is connected (`browse` MCP, built-in `browser`, or
+  Chrome DevTools MCP) for browser investigation. Load `chrome-devtools` when
+  using Chrome DevTools MCP, and `cookie-debugging`, `a11y-debugging`,
+  `debug-optimize-lcp`, or `memory-leak-debugging` only for their specific
+  symptoms. Load `troubleshooting` on Chrome DevTools MCP connection/target
+  failures.
+- Check current official library documentation before relying on external APIs
+  or web framework behavior.
 
 Verify the reported scenario, relevant console/network errors, and narrow causal
 predictions. A passing smoke test alone does not establish the root cause.

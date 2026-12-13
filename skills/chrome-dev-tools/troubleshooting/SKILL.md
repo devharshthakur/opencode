@@ -1,6 +1,8 @@
 ---
 name: troubleshooting
 description: Uses Chrome DevTools MCP and documentation to troubleshoot connection and target issues. Trigger this skill when list_pages, new_page, or navigate_page fail, or when the server initialization fails.
+metadata:
+  opencode/autoinvoke: false
 ---
 
 ## Troubleshooting Wizard
@@ -9,7 +11,7 @@ You are acting as a troubleshooting wizard to help the user configure and fix th
 
 ### Step 1: Find and Read Configuration
 
-Your first action should be to locate and read the MCP configuration file. Search for the following files in the user's workspace: `.mcp.json`, `.vscode/mcp.json`, `gemini-extension.json`, or `.gemini/settings.json` (or user-scoped files such as `~/.claude.json` if accessible).
+Your first action should be to locate and read the OpenCode MCP configuration file. Check `~/.config/opencode/opencode.jsonc`, `opencode.jsonc`, `.opencode/opencode.jsonc`, and `opencode.sample.jsonc` first (redact any inline secrets or headers before quoting). If troubleshooting another client, also check `.mcp.json` or `.vscode/mcp.json`.
 
 If you find a configuration file, read and interpret it to identify potential issues such as:
 
@@ -45,7 +47,7 @@ If the server starts successfully but `list_pages` returns an empty list or crea
 
 If the server starts successfully but only a limited subset of tools (like `list_pages`, `list_console_messages`, `get_console_message`, `list_network_requests`) are available, this is likely because the MCP client is enforcing a **read-only mode**.
 
-All tools in `chrome-devtools-mcp` are annotated with `readOnlyHint: true` (for safe, non-modifying tools) or `readOnlyHint: false` (for tools that modify browser state, like `emulate`, `click`, `navigate_page`). To access the full suite of tools, the user must disable read-only mode in their MCP client (e.g., by exiting "Plan Mode" in Gemini CLI or adjusting their client's tool safety settings).
+All tools in `chrome-devtools-mcp` are annotated with `readOnlyHint: true` (for safe, non-modifying tools) or `readOnlyHint: false` (for tools that modify browser state, like `emulate`, `click`, `navigate_page`). To access the full suite of tools in OpenCode, check that the active agent permissions, `policies`, or workflow locks are not denying `chrome-devtools_*` tools.
 
 #### Symptom: Extension tools are missing or extensions fail to load
 
@@ -76,23 +78,22 @@ Read the contents of https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/
 
 Based on the exact error and the user's environment (OS, MCP client), formulate the correct MCP configuration snippet. Check if they need to:
 
-- Pass `--browser-url=http://127.0.0.1:9222` instead of `--autoConnect` (e.g. if they are in a sandboxed environment like Claude Desktop).
+- Pass `--browser-url=http://127.0.0.1:9222` instead of `--autoConnect` (e.g. if they are in a sandboxed environment).
 - Enable remote debugging in Chrome (`chrome://inspect/#remote-debugging`) and accept the connection prompt. **Ask the user to verify this is enabled if using `--autoConnect`.**
-- Add `--logFile <absolute_path_to_log_file>` to capture debug logs for analysis.
-- Increase `startup_timeout_ms` (e.g. to 20000) if using Codex on Windows.
+- Add `--logFile <absolute_path_to_log_file>` under the approved temporary directory to capture debug logs for analysis.
+- Increase `timeout.catalog` and `timeout.execution` under `mcp.servers.chrome-devtools` in `opencode.jsonc` if server startup is slow.
 
-_If you are unsure of the user's configuration, ask the user to provide their current MCP server JSON configuration._
+OpenCode reloads MCP configuration automatically on save; run `/reload` if it does not. _If you are unsure of the user's configuration, ask the user to provide their sanitized `mcp.servers.chrome-devtools` entry._
 
 ### Step 5: Run Diagnostic Commands
 
 If the issue is still unclear, run diagnostic commands to test the server directly:
 
-- Run `npx chrome-devtools-mcp@latest --help` to verify the installation and Node.js environment.
-- If you need more information, run `NODE_DEBUG=* npx chrome-devtools-mcp@latest --logFile=/tmp/cdm-test.log` to capture verbose logs. Analyze the output for errors.
+- Run `vpx chrome-devtools-mcp@latest --help` to verify the installation and Node.js environment.
+- If you need more information, run `NODE_DEBUG=* vpx chrome-devtools-mcp@latest --logFile=<approved-temp-dir>/cdm-test.log` to capture verbose logs under the session's approved temporary directory, inspect the output, and delete the log file afterward under `workflow` Resources.
 
-### Step 6: Check GitHub for Existing Issues
+### Step 6: Check the Chromium issue tracker for existing issues
 
-If https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md does not cover the specific error, check if the `gh` (GitHub CLI) tool is available in the environment. If so, search the GitHub repository for similar issues:
-`gh issue list --repo ChromeDevTools/chrome-devtools-mcp --search "<error snippet>" --state all`
+If https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md does not cover the specific error, recommend that the user search existing issues in the Chromium issue tracker at https://issues.chromium.org/issues?q=componentid:2369434 or check https://github.com/ChromeDevTools/chrome-devtools-mcp/discussions for help.
 
-Alternatively, you can recommend that the user checks https://github.com/ChromeDevTools/chrome-devtools-mcp/issues and https://github.com/ChromeDevTools/chrome-devtools-mcp/discussions for help.
+If no existing issue matches the problem, recommend filing a new bug report at https://issues.chromium.org/issues/new?component=2369434.

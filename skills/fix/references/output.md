@@ -12,7 +12,7 @@ checkpoints and permission requests when due.
 
 ```markdown
 ## Plan: <stable title>
-Revision: <N>
+Revision: r<N>
 
 Issue: <actual vs expected behavior and impact>
 Cause: <confirmed cause and decisive evidence>
@@ -26,11 +26,11 @@ Decisions and risks: <material choices, alternatives, risks or rollback, if appl
 
 Validation: <planned checks and known limits>
 
-<exact approval line from approval-handoff for this revision and isolation>
+<exact plan gate block from workflow for this revision and isolation>
 ```
 
 `Decisions and risks` is optional if none affect approval. Use the
-[approval policy](../../shared/approval-handoff/SKILL.md#final-plan-approval)
+[approval policy](../../shared/workflow/SKILL.md#plan-gates)
 for the final line. Do not present this layout as ready for approval when the
 cause or a consequential choice is unresolved.
 

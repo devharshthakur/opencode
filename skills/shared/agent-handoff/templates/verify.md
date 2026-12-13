@@ -1,29 +1,18 @@
-# Verification handoff
+# Verification brief
 
-## Identity
-Request: <unique ID>
-Task: <stable ID>
-Role: verify
+Request: <unique ID> | Task: <stable ID> | Role: verify
 Working directory: <absolute path>
 
-## Review scope and boundaries
-<Literal paths/exclusions; independent read-only review. No shell, tests,
-edits, repair, delegation, or approval of scope.>
+## Scope
+<Literal paths and exclusions. Independent read-only review.>
 
-## Independent baseline and changes
-<Parent-owned baseline/snapshot IDs, artifact and manifest paths/digests,
-actual freshness result and observed time, coverage limitations.>
+## Changes
+Base: <SHA> | Pre-existing dirty files: <list or none>
+<Scoped `git diff <base> -- <paths>` output and new untracked files.>
 
-## Acceptance and required checks
+## Acceptance
 - A1: <approved criterion>
-- V1: <approved check and expected result; reference only, not execution authority>
+- V1: <approved check, expected result, and implementer-reported result labeled as a claim>
 
-## Context and risks
-<Relevant evidence and implementer claims clearly separated from independent proof.>
-
-## Coverage and stopping condition
-<Required risk areas, review limits, and exact gaps to report if blocked.>
-
-## Requested return
-Use [verification result](verify-result.md). Assess actual before/after artifacts,
-not just implementer claims. Review completion is not implementation acceptance.
+## Risks and stop
+<Risk areas to probe and the review limits.>
