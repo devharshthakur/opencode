@@ -12,7 +12,7 @@ work together, see [Agents](../concepts/agents).
 | `explore` | Helper | `beam-contributor#max` | No |
 | `verify` | Helper | `gpt-6-luna#high` | No |
 | `planner` | Helper | `kimi-k3.1-pro#high` | No |
-| `implement` | Helper | `deepseek-v4.1-flash#max` | Yes |
+| `implement` | Helper | `subq-savant-1.4-free#max` | Yes |
 | `ui` | Helper | `gpt-6-luna#high` | Yes |
 
 All default models use the `opencode-go` provider and come from
@@ -28,9 +28,10 @@ zero-data-retention. Choose another model before working on private code.
 
 ### `dev`
 
-Everyday project work: questions, direct edits, and every slash command. Allowed
-every tool. Its limits come from the command you run and from your global
-permissions, not from the agent file.
+Everyday project work: questions, direct edits, and every slash command. `agents/dev.md`
+defines no permission override, so `dev` inherits global `permissions` and `policies`.
+Read-only and planning commands (`/ask`, `/discuss`, `/plan`, `/improve`, `/setup`,
+`/fix`) add session-level workflow locks via `skill-attach`.
 
 ### `chat`
 
@@ -68,17 +69,19 @@ Reviews finished changes independently and reports findings with evidence.
 
 Writes a plan draft with a heavier model. Used only when you ask for it.
 
-- **Allowed:** read files, search, web search and fetch, Context7, the todo list,
-  and the `caveman` skill.
-- **Not allowed:** edits, shell commands, or starting other helpers.
+- **Allowed:** read files, search, web search and fetch, `execute` (Code Mode)
+  for Context7 lookups, the todo list, and the `caveman` skill.
+- **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
+  `skill-attach`), or starting other helpers.
 
 ### `implement`
 
 Builds approved plan steps and returns proof that they work. Needs
 [`/use:worker`](./commands#use-worker) or an `/improve` task.
 
-- **Allowed:** every tool, like `dev`.
-- **Not allowed:** browser tools or starting other helpers.
+- **Allowed:** project read, edit, search, shell, and other non-denied tools.
+- **Not allowed:** browser tools (`browser`, `browse_*`, `chrome-devtools_*`),
+  starting other helpers, or reading [protected files](#protected-files).
 
 ### `ui`
 
@@ -91,19 +94,20 @@ Builds components, pages, and styles that match the project's design. Needs
 
 ## Protected files
 
-The read-only helpers (`explore`, `verify`, `planner`) and `ui` can never read
-these files, even when asked:
+Global `policies` (`tool.use`) hard-deny reading sensitive files and force-pushing
+across every agent, including `dev`:
 
-- `.env` and `.env.*` (but `.env.example` is allowed);
+- `.env` and `.env.*` (`.env.example` is allowed);
 - keys and certificates: `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.ppk`;
-- SSH keys: `.ssh/*`, `id_rsa`, `id_ed25519`, `id_ecdsa`;
-- credential files: `.netrc`, `.npmrc`, `.pypirc`, `.aws/credentials`;
-- OpenCode configs: `opencode.json` and `opencode.jsonc`;
-- `*service.json` files.
+- SSH keys: `.ssh/*`, `*id_rsa*`, `*id_ed25519*`, `*id_ecdsa*`;
+- credential files: `.netrc`, `.npmrc`, `.pypirc`, `.aws/credentials*`;
+- `*service.json` files;
+- `git push` with `--force` or `-f`.
 
-`dev`, `chat`, and `implement` follow your global permissions instead. The sample
-config asks before reading most of these; see
-[Configuration](./configuration#permissions).
+All five helpers (`explore`, `verify`, `planner`, `implement`, `ui`) also deny those
+secret reads plus OpenCode configs (`opencode.json*`) in their agent front matter.
+`opencode.json*` stays subagent-only so `dev` can still edit OpenCode configuration.
+See [Configuration](./configuration#policies).
 
 Every helper asks before touching files outside the project folder.
 
@@ -115,8 +119,8 @@ OpenCode also runs three agents you don't talk to. Their models are set in the s
 | Agent | Job | Default model |
 | :--- | :--- | :--- |
 | `compaction` | Writes the summary when a session is [compacted](../concepts/compaction) | `deepseek-v4.1-flash#max` |
-| `title` | Names new sessions | `deepseek-v4.1-flash#low` |
-| `summary` | Summarizes sessions | `deepseek-v4.1-flash#low` |
+| `title` | Names new sessions | `subq-savant-1.4-free#max` |
+| `summary` | Summarizes sessions | `subq-savant-1.4-free#max` |
 
 ## Disabled built-in agents
 
