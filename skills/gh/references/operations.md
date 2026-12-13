@@ -33,7 +33,7 @@ on every write; prefer `--json` for reads. Command forms match `gh` 2.106; check
 | :--- | :--- |
 | Any | Writes to two or more items; editing or hiding others' content |
 | Issues | Close, reopen, lock, unlock, pin, unpin, or transfer others' issues; `gh issue edit` of others' title or body |
-| Pull requests | `gh pr merge` (see the skill's Merging rules), `--auto` and `--disable-auto`; close or reopen others' PRs; `gh pr lock`/`unlock`; `gh pr update-branch` (with `--rebase` it rewrites the head); `gh pr revert`; PR delivery from local work |
+| Pull requests | `gh pr merge` (see [merging rules](merging.md)), `--auto` and `--disable-auto`; close or reopen others' PRs; `gh pr lock`/`unlock`; `gh pr update-branch` (with `--rebase` it rewrites the head); `gh pr revert`; PR delivery from local work (see [PR delivery](pr-delivery.md)) |
 | Releases | Publish (`gh release create` without `--draft`, or `edit --draft=false`); `edit` of a published release; `gh release delete`, `delete-asset`; tag deletion |
 | Actions | `gh workflow run` (may deploy), `enable`, `disable` |
 | Repos | `gh repo create`, `edit` (settings other than visibility), `rename`, `unarchive`, `autolink`; `gh label edit`; renaming or changing existing remotes (`git remote rename`/`set-url`); deleting branches |
