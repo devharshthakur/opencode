@@ -8,3 +8,4 @@ Follow the pinned `worker` skill (entry `skill.worker`); load it with the `skill
 Task (use the current task if omitted):
 $ARGUMENTS
 <!-- opencode:skill worker workflow agent-handoff -->
+<!-- opencode:lock keep -->

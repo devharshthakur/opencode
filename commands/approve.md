@@ -7,5 +7,7 @@ This message is the user's direct approval reply, equivalent to typing `approve 
 
 Accepted arguments: `:brief` (once). The remaining input is the optional gate ID such as `r2`, `c1`, or `g1`.
 
+Approval input:
 $ARGUMENTS
 <!-- opencode:skill workflow -->
+<!-- opencode:lock approve -->
