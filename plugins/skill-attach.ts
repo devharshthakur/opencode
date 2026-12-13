@@ -1,32 +1,160 @@
-// Pin skills as session instruction entries so compaction never drops them.
+// Pin skills as session instruction entries so compaction never drops them,
+// enforce command workflow locks with session permissions and permission hooks,
+// and guard unpermissioned Code Mode tools with explicit permission checks.
+//
 // `caveman` and `ponytail` are pinned on a session's first prompt; a message
 // starting with "stop caveman" or "normal mode" unpins caveman, and one starting
 // with "caveman mode" or "/caveman" pins it again. A command's trailing
 // `<!-- opencode:skill [<id>...] -->` marker replaces the previous command's
-// skills; an empty marker clears them. Missing pins are restored after every
-// compaction. Also requests compaction near the context threshold.
+// skills; an empty marker clears them. A trailing
+// `<!-- opencode:lock ask|discuss|plan|fix|keep|approve -->` marker enforces
+// or updates that workflow's write/execution boundary. Missing pins are
+// restored after every compaction.
 //
-// The session's instruction entries are the only state: several plugin
-// instances can serve one session, so nothing is cached in memory.
+// Session instruction entries are the only state: several plugin instances can
+// serve one session, so nothing is cached in memory.
 
-import { readdir } from "node:fs/promises"
-import { dirname, isAbsolute, join } from "node:path"
+import { readdir, realpath } from "node:fs/promises"
+import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 import { Plugin } from "@opencode/plugin"
 
 const CAVEMAN = "caveman"
 const ALWAYS = [CAVEMAN, "ponytail"]
 const MODE_KEY = "caveman-mode"
-const COMPACTION_THRESHOLD = 180_000
-const marker = /\n?<!--\s*opencode:skill((?:\s+[a-z0-9-]+)*)\s*-->\s*$/
+const LOCK_KEY = "workflow-lock"
+
+const skillMarker = /\n?<!--\s*opencode:skill((?:\s+[a-z0-9-]+)*)\s*-->\s*$/
+const lockMarker = /\n?<!--\s*opencode:lock\s+(ask|discuss|plan|fix|keep|approve)\s*-->\s*$/
+const approvalInputPattern = /\nApproval input:(?:\n([\s\S]*))?$/
 const cavemanOff = /^(stop caveman|normal mode)\b/i
 const cavemanOn = /^(caveman mode\b|\/caveman(?!\s+status\b)(\s|$))/i
+const plainPlanApprove = /^approve\s+r\d+\b/i
+const briefFlag = /(?:^|\s):brief(?:\s|$)/i
+const nonPlanGateID = /^(?!r\d+\b)[a-z]\d+\b/i
+const discussDesignFile = /^docs\/design\/[^/]+\.md$/
+
 const compactionNote =
   "Pinned skills (instruction entries keyed `skill.<id>`) survive compaction; do not restate them. " +
   "Under Important Context, list any skill loaded through the `skill` tool that the remaining work still needs, " +
   "so it can be loaded again."
 
+type LockMode = "ask" | "discuss" | "plan" | "fix"
+type LockDirective = LockMode | "keep" | "approve"
+type DenyRule = { readonly action: string; readonly resource: string; readonly effect: "deny" }
+
+// Pure deny rules only: child subagents inherit session permissions at creation,
+// so never place `allow` rules here.
+const LOCK_PERMISSIONS: Record<LockMode, readonly DenyRule[]> = {
+  ask: [
+    { action: "edit", resource: "*", effect: "deny" },
+    { action: "shell", resource: "*", effect: "deny" },
+    { action: "subagent", resource: "implement", effect: "deny" },
+    { action: "subagent", resource: "ui", effect: "deny" },
+  ],
+  discuss: [
+    { action: "shell", resource: "*", effect: "deny" },
+    { action: "subagent", resource: "implement", effect: "deny" },
+    { action: "subagent", resource: "ui", effect: "deny" },
+  ],
+  plan: [
+    { action: "edit", resource: "*", effect: "deny" },
+    { action: "subagent", resource: "implement", effect: "deny" },
+    { action: "subagent", resource: "ui", effect: "deny" },
+  ],
+  fix: [
+    { action: "subagent", resource: "implement", effect: "deny" },
+    { action: "subagent", resource: "ui", effect: "deny" },
+  ],
+}
+
+const LOCK_NOTES: Record<LockMode, string> = {
+  ask: "Workflow lock: ask (read-only: edits, shell, and implementation workers are denied until another command changes workflow).",
+  discuss:
+    "Workflow lock: discuss (shell and implementation workers are denied; edits are limited to docs/design/<slug>.md until another command changes workflow).",
+  plan: "Workflow lock: plan (edits and implementation workers are denied until plan approval via `approve r<N>` or `/approve`, or another command).",
+  fix: "Workflow lock: fix (implementation workers and edits inside the original checkout are denied until plan approval via `approve r<N>` or `/approve`, or another command).",
+}
+
+// Built-in Code Mode tools that skip normal read/edit permission checks.
+const CODEMODE_GUARD: Record<string, "edit" | "read"> = {
+  opencode_worktree_create: "edit",
+  opencode_worktree_remove: "edit",
+  opencode_worktree_list: "read",
+  opencode_session_move: "edit",
+  opencode_session_interrupt: "edit",
+  opencode_session_rename: "edit",
+  automation_create: "edit",
+  automation_delete: "edit",
+  automation_pause: "edit",
+  automation_resume: "edit",
+  automation_list: "read",
+}
+
 const entryKey = (skillID: string) => `skill.${skillID}`
 const modeValue = (on: boolean) => `Caveman mode: ${on ? "on" : "off"}`
+
+function parseLock(value: unknown): LockMode | null {
+  if (typeof value !== "string") return null
+  const match = value.match(/^Workflow lock: (ask|discuss|plan|fix)\b/)
+  return (match?.[1] as LockMode | undefined) ?? null
+}
+
+function isInside(base: string, target: string): boolean {
+  const rel = relative(base, target)
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))
+}
+
+async function canonicalPath(target: string): Promise<string> {
+  const abs = resolve(target)
+  const tail: string[] = []
+  let current = abs
+  while (true) {
+    try {
+      const real = await realpath(current)
+      return tail.length > 0 ? join(real, ...tail.reverse()) : real
+    } catch {
+      const parent = dirname(current)
+      if (parent === current) return abs
+      tail.push(relative(parent, current))
+      current = parent
+    }
+  }
+}
+
+async function isDiscussDesignTarget(root: string, realRoot: string, resource: string): Promise<boolean> {
+  const normalized = resource.replaceAll("\\", "/")
+  const abs = isAbsolute(normalized) ? resolve(normalized) : resolve(root, normalized)
+  const rel = relative(root, abs).replaceAll("\\", "/")
+  if (!discussDesignFile.test(rel)) return false
+  const canon = await canonicalPath(abs)
+  const canonRel = relative(realRoot, canon).replaceAll("\\", "/")
+  return discussDesignFile.test(canonRel)
+}
+
+function resolveNextLock(
+  currentLock: LockMode | null,
+  directive: LockDirective | null,
+  hasSkillMarker: boolean,
+  promptText: string,
+): LockMode | null {
+  if (directive === "ask" || directive === "discuss" || directive === "plan" || directive === "fix") {
+    return directive
+  }
+  if (directive === "keep") return currentLock
+  if (directive === "approve") {
+    if (currentLock !== "plan" && currentLock !== "fix") return currentLock
+    const input = (approvalInputPattern.exec(promptText)?.[1] ?? "").trim()
+    if (briefFlag.test(input)) return currentLock
+    const tokens = input.split(/\s+/).filter((word) => word && !word.startsWith(":"))
+    if (tokens.some((token) => nonPlanGateID.test(token))) return currentLock
+    return null
+  }
+  if (hasSkillMarker) return null
+  if ((currentLock === "plan" || currentLock === "fix") && plainPlanApprove.test(promptText) && !briefFlag.test(promptText)) {
+    return null
+  }
+  return currentLock
+}
 
 // Mirrors the `skill` tool's output so the agent can resolve relative paths
 // without reloading a skill that is already pinned.
@@ -61,8 +189,6 @@ async function entryValue(id: string, content: string, path: string) {
   }
   return lines.join("\n")
 }
-
-const compactionRequested = new Set<string>()
 
 export default Plugin.define({
   id: "skill-attach",
@@ -110,6 +236,20 @@ export default Plugin.define({
       }
     }
 
+    async function setLock(sessionID: string, lock: LockMode | null, hadLock: boolean) {
+      try {
+        if (lock) {
+          await ctx.session.instructions.entry.put({ sessionID, key: LOCK_KEY, value: LOCK_NOTES[lock] })
+          await ctx.session.update({ sessionID, permissions: LOCK_PERMISSIONS[lock] })
+        } else {
+          if (hadLock) await ctx.session.instructions.entry.remove({ sessionID, key: LOCK_KEY })
+          await ctx.session.update({ sessionID, permissions: [] })
+        }
+      } catch (error) {
+        console.error("skill-attach: failed to update workflow lock", lock, error)
+      }
+    }
+
     // After compaction, re-pin the always-on skills the session should have.
     async function restore(sessionID: string) {
       try {
@@ -126,33 +266,10 @@ export default Plugin.define({
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({
-          types: ["session.deleted", "session.compaction.ended", "session.compaction.failed", "session.step.ended"],
+          types: ["session.compaction.ended"],
           signal: controller.signal,
         })) {
-          const sessionID = event.data.sessionID
-
-          if (event.type === "session.deleted" || event.type === "session.compaction.failed") {
-            compactionRequested.delete(sessionID)
-            continue
-          }
-
-          if (event.type === "session.compaction.ended") {
-            compactionRequested.delete(sessionID)
-            await restore(sessionID)
-            continue
-          }
-
-          const usage = event.data.tokens
-          const contextTokens = usage.input + usage.cache.read
-          if (contextTokens >= COMPACTION_THRESHOLD && !compactionRequested.has(sessionID)) {
-            compactionRequested.add(sessionID)
-            try {
-              await ctx.session.compact({ sessionID })
-            } catch (error) {
-              compactionRequested.delete(sessionID)
-              console.error("skill-attach: failed to request compaction", error)
-            }
-          }
+          await restore(event.data.sessionID)
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -161,45 +278,132 @@ export default Plugin.define({
       }
     })()
 
-    await ctx.session.hook("prompt", async (event) => {
-      const sessionID = event.sessionID
+    const registrations = await Promise.all([
+      ctx.session.hook("prompt", async (event) => {
+        const sessionID = event.sessionID
 
-      const match = marker.exec(event.prompt.text)
-      if (match) event.prompt.text = event.prompt.text.slice(0, match.index).trimEnd()
+        let skillMatch: RegExpExecArray | null = null
+        let lockDirective: LockDirective | null = null
+        while (true) {
+          const matchedLock = lockMarker.exec(event.prompt.text)
+          if (matchedLock) {
+            lockDirective = matchedLock[1] as LockDirective
+            event.prompt.text = event.prompt.text.slice(0, matchedLock.index).trimEnd()
+            continue
+          }
+          const matchedSkill = skillMarker.exec(event.prompt.text)
+          if (matchedSkill) {
+            skillMatch = matchedSkill
+            event.prompt.text = event.prompt.text.slice(0, matchedSkill.index).trimEnd()
+            continue
+          }
+          break
+        }
 
-      try {
-        const present = await entries(sessionID)
-        const first = !present.has(MODE_KEY)
-        const text = event.prompt.text.trimStart()
-        const wasOn = present.get(MODE_KEY) !== modeValue(false)
-        const on = cavemanOff.test(text) ? false : cavemanOn.test(text) ? true : wasOn
+        try {
+          const present = await entries(sessionID)
+          const first = !present.has(MODE_KEY)
+          const text = event.prompt.text.trimStart()
+          const wasOn = present.get(MODE_KEY) !== modeValue(false)
+          const on = cavemanOff.test(text) ? false : cavemanOn.test(text) ? true : wasOn
 
-        const pinnedIDs = [...present.keys()].filter((key) => key.startsWith("skill.")).map((key) => key.slice(6))
-        const always = on ? ALWAYS : ALWAYS.filter((id) => id !== CAVEMAN)
-        const command = match ? [...new Set(match[1].split(/\s+/).filter(Boolean))] : null
+          const pinnedIDs = [...present.keys()].filter((key) => key.startsWith("skill.")).map((key) => key.slice(6))
+          const always = on ? ALWAYS : ALWAYS.filter((id) => id !== CAVEMAN)
+          const command = skillMatch ? [...new Set(skillMatch[1].split(/\s+/).filter(Boolean))] : null
 
-        const keep = new Set([...always, ...(command ?? pinnedIDs.filter((id) => !ALWAYS.includes(id)))])
-        const removed = pinnedIDs.filter((id) => !keep.has(id))
-        // A command re-pins its own skills so their text is current.
-        const added = [...keep].filter((id) => !pinnedIDs.includes(id) || command?.includes(id))
+          const keep = new Set([...always, ...(command ?? pinnedIDs.filter((id) => !ALWAYS.includes(id)))])
+          const removed = pinnedIDs.filter((id) => !keep.has(id))
+          // A command re-pins its own skills so their text is current.
+          const added = [...keep].filter((id) => !pinnedIDs.includes(id) || command?.includes(id))
 
-        await unpin(sessionID, removed)
-        await pin(sessionID, added)
-        if (first || on !== wasOn) await setMode(sessionID, on)
-      } catch (error) {
-        console.error("skill-attach: failed to update pinned skills", error)
-      }
-    })
+          await unpin(sessionID, removed)
+          await pin(sessionID, added)
+          if (first || on !== wasOn) await setMode(sessionID, on)
 
-    await ctx.session.hook("compaction", (event) => {
-      if (!event.system.some((part) => part.text === compactionNote)) {
-        event.system.push({ type: "text", text: compactionNote })
-      }
-    })
+          const currentLock = parseLock(present.get(LOCK_KEY))
+          const nextLock = resolveNextLock(currentLock, lockDirective, skillMatch !== null, text)
+          const explicitLock =
+            lockDirective === "ask" || lockDirective === "discuss" || lockDirective === "plan" || lockDirective === "fix"
+          if (nextLock !== currentLock || explicitLock) {
+            await setLock(sessionID, nextLock, present.has(LOCK_KEY))
+          }
+        } catch (error) {
+          console.error("skill-attach: failed to update session state", error)
+        }
+      }),
 
-    return () => {
+      ctx.permission.hook("evaluate", async (event) => {
+        if (event.action !== "edit") return
+        const present = await entries(event.sessionID)
+        const lock = parseLock(present.get(LOCK_KEY))
+        if (lock !== "discuss" && lock !== "fix") return
+
+        const session = await ctx.session.get({ sessionID: event.sessionID })
+        const root = resolve(session.location.directory)
+        const realRoot = await canonicalPath(root)
+
+        if (lock === "discuss") {
+          if (event.resources.length === 0) {
+            event.effect = "deny"
+            event.message = "Blocked by active /discuss lock: only docs/design/<slug>.md may be written."
+            return
+          }
+          for (const resource of event.resources) {
+            if (!(await isDiscussDesignTarget(root, realRoot, resource))) {
+              event.effect = "deny"
+              event.message = "Blocked by active /discuss lock: only docs/design/<slug>.md may be written."
+              return
+            }
+          }
+          return
+        }
+
+        if (event.resources.length === 0) {
+          event.effect = "deny"
+          event.message =
+            "Blocked by active /fix lock: edits inside the original checkout require plan approval (approve r<N> or /approve)."
+          return
+        }
+        for (const resource of event.resources) {
+          if (!isAbsolute(resource)) {
+            event.effect = "deny"
+            event.message =
+              "Blocked by active /fix lock: edits inside the original checkout require plan approval (approve r<N> or /approve)."
+            return
+          }
+          const abs = resolve(resource)
+          const canon = await canonicalPath(abs)
+          if (isInside(root, abs) || isInside(realRoot, canon)) {
+            event.effect = "deny"
+            event.message =
+              "Blocked by active /fix lock: edits inside the original checkout require plan approval (approve r<N> or /approve)."
+            return
+          }
+        }
+      }),
+
+      ctx.tool.hook("execute.before", async (event) => {
+        const action = CODEMODE_GUARD[event.tool.replaceAll(".", "_")]
+        if (!action) return
+        await ctx.permission.assert({
+          sessionID: event.sessionID,
+          agent: event.agent,
+          action,
+          resources: [event.tool],
+          source: { type: "tool", messageID: event.messageID, id: event.id },
+        })
+      }),
+
+      ctx.session.hook("compaction", (event) => {
+        if (!event.system.some((part) => part.text === compactionNote)) {
+          event.system.push({ type: "text", text: compactionNote })
+        }
+      }),
+    ])
+
+    return async () => {
       controller.abort()
-      compactionRequested.clear()
+      await Promise.all(registrations.map((registration) => registration.dispose()))
     }
   },
 })
