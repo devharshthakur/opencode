@@ -31,7 +31,7 @@ zero-data-retention. Choose another model before working on private code.
 Everyday project work: questions, direct edits, and every slash command. `agents/dev.md`
 defines no permission override, so `dev` inherits global `permissions` and `policies`.
 Read-only and planning commands (`/ask`, `/discuss`, `/plan`, `/improve`, `/setup`,
-`/fix`) add session-level workflow locks via `skill-attach`.
+`/create:skill`, `/fix`) add session-level workflow locks via `skill-attach`.
 
 ### `chat`
 
@@ -53,35 +53,43 @@ conversation; they get a written brief and report back.
 Finds implementations, callers, and tests, and answers with `path:line` references.
 
 - **Allowed:** read files, search file names and contents, web search and fetch,
-  the todo list, and the `caveman` skill.
-- **Not allowed:** edits, shell commands, Context7, other skills, or starting
-  other helpers.
+  and the todo list (`caveman` is pinned automatically by `skill-attach`).
+- **Not allowed:** edits, shell commands, Context7, loading skills via the `skill`
+  tool, or starting other helpers.
 - **Limit:** 25 steps per run.
 
 ### `verify`
 
 Reviews finished changes independently and reports findings with evidence.
 
-- **Allowed:** read files, search, web fetch, the todo list, and the `caveman` skill.
-- **Not allowed:** edits, shell commands, web search, or starting other helpers.
+- **Allowed:** read files, search, web fetch, and the todo list (`caveman` is
+  pinned automatically by `skill-attach`).
+- **Not allowed:** edits, shell commands, web search, loading skills via the
+  `skill` tool, or starting other helpers.
+- **Limit:** 30 steps per run.
 
 ### `planner`
 
 Writes a plan draft with a heavier model. Used only when you ask for it.
 
 - **Allowed:** read files, search, web search and fetch, `execute` (Code Mode)
-  for Context7 lookups, the todo list, and the `caveman` skill.
+  for Context7 lookups, and the todo list (`caveman` is pinned automatically by
+  `skill-attach`).
 - **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
-  `skill-attach`), or starting other helpers.
+  `skill-attach`), loading skills via the `skill` tool, or starting other helpers.
+- **Limit:** 25 steps per run.
 
 ### `implement`
 
 Builds approved plan steps and returns proof that they work. Needs
 [`/use:worker`](./commands#use-worker) or an `/improve` task.
 
-- **Allowed:** project read, edit, search, shell, and other non-denied tools.
-- **Not allowed:** browser tools (`browser`, `browse_*`, `chrome-devtools_*`),
-  starting other helpers, or reading [protected files](#protected-files).
+- **Allowed:** project read, edit, search, shell commands, web search and fetch,
+  skills, `execute` (Code Mode) for Context7 lookups, and the todo list
+  (`workflow` is pinned automatically by `skill-attach`).
+- **Not allowed:** `question`, browser tools (`browser`, `browse_*`,
+  `chrome-devtools_*`), automation or unallowed MCP tools, starting other helpers,
+  or reading [protected files](#protected-files).
 
 ### `ui`
 
@@ -89,8 +97,10 @@ Builds components, pages, and styles that match the project's design. Needs
 [`/use:worker`](./commands#use-worker) or an `/improve` task.
 
 - **Allowed:** read, edit, search, shell commands, web search and fetch, skills,
-  image generation, and the todo list.
-- **Not allowed:** Context7, browser tools, or starting other helpers.
+  `execute` (Code Mode) for Context7 lookups, image generation, and the todo list
+  (`workflow` is pinned automatically by `skill-attach`).
+- **Not allowed:** `question`, browser tools, automation or unallowed MCP tools,
+  or starting other helpers.
 
 ## Protected files
 
@@ -109,7 +119,8 @@ secret reads plus OpenCode configs (`opencode.json*`) in their agent front matte
 `opencode.json*` stays subagent-only so `dev` can still edit OpenCode configuration.
 See [Configuration](./configuration#policies).
 
-Every helper asks before touching files outside the project folder.
+Every helper asks before touching files outside the project folder, except global
+skill directories and system temp directories.
 
 ## Background agents
 

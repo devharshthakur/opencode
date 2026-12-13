@@ -73,7 +73,10 @@ These rules apply to every agent unless the agent's own file overrides them (`de
 has no permission override and inherits these rules directly). The sample asks
 before:
 
-- touching files outside the project folder;
+- touching files outside the project folder (except global skill directories
+  `~/.config/opencode/skills`, `~/.agents/skills`, `~/.claude/skills` and system temp
+  directories `/tmp`, `/var/tmp`, and macOS `/private/tmp`, `/private/var/tmp`,
+  `/var/folders/*/*/T`);
 - reading `.env` and `.env.*` files (`.env.example` is allowed);
 - reading keys, certificates, SSH keys, and credential files such as `.netrc`,
   `.npmrc`, `.pypirc`, and `.aws/credentials`.
