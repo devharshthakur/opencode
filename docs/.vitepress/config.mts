@@ -12,6 +12,12 @@ export default withMermaid(
     lang: 'en-US',
     cleanUrls: true,
     lastUpdated: true,
+    // Keep public /concepts/agents and /reference/agents URLs without naming
+    // source files agents.md (case-insensitive macOS auto-injects AGENTS.md).
+    rewrites: {
+      'concepts/agent-roles.md': 'concepts/agents.md',
+      'reference/agent-catalog.md': 'reference/agents.md'
+    },
     head: [
       ['link', { rel: 'icon', type: 'image/svg+xml', href: '/opencode/favicon.svg' }],
       ['meta', { name: 'theme-color', content: '#4f46e5' }]
