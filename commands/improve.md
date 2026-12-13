@@ -12,5 +12,5 @@ Project recon at invocation (read-only, local; reuse instead of rediscovering):
 
 Input (empty is valid): leading `:` arguments (depth, focus), then files, folders, globs, and/or a prose description:
 $ARGUMENTS
-<!-- opencode:skill codebase-improve plan workflow -->
+<!-- opencode:skill codebase-improve plan planning workflow -->
 <!-- opencode:lock plan -->

@@ -18,5 +18,5 @@ Git snapshot at invocation (read-only; re-check before relying on it):
 
 Task (the input after any leading arguments):
 $ARGUMENTS
-<!-- opencode:skill plan workflow -->
+<!-- opencode:skill plan planning workflow -->
 <!-- opencode:lock plan -->

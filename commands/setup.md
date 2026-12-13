@@ -14,5 +14,5 @@ Project recon at invocation (read-only, local; reuse instead of rediscovering):
 
 Task:
 $ARGUMENTS
-<!-- opencode:skill setup workflow -->
+<!-- opencode:skill setup planning workflow -->
 <!-- opencode:lock plan -->
