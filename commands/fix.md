@@ -12,3 +12,4 @@ Git snapshot at invocation (read-only; re-check before relying on it):
 Issue:
 $ARGUMENTS
 <!-- opencode:skill fix workflow diagnosing-bugs -->
+<!-- opencode:lock fix -->
