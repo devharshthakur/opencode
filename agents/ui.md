@@ -33,7 +33,7 @@ permissions:
   - { action: websearch, resource: '*', effect: allow }
   - { action: skill, resource: '*', effect: allow }
   - { action: todowrite, resource: '*', effect: allow }
-  - { action: experimental_image_generate, resource: '*', effect: allow }
+  - { action: generate_image, resource: '*', effect: allow }
 color: '#ec4899'
 ---
 
