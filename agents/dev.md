@@ -1,8 +1,6 @@
 ---
 description: Everyday project questions, direct development, and command-selected workflows
 mode: primary
-permissions:
-  - { action: '*', resource: '*', effect: allow }
 color: '#10b981'
 ---
 

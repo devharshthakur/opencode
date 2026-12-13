@@ -5,7 +5,28 @@ hidden: false
 permissions:
   - { action: subagent, resource: '*', effect: deny }
   - { action: browser, resource: '*', effect: deny }
+  - { action: 'browse_*', resource: '*', effect: deny }
+  - { action: 'chrome-devtools_*', resource: '*', effect: deny }
   - { action: external_directory, resource: '*', effect: ask }
+  - { action: read, resource: '*.env', effect: deny }
+  - { action: read, resource: '*.env.*', effect: deny }
+  - { action: read, resource: '*.env.example', effect: allow }
+  - { action: read, resource: '*.pem', effect: deny }
+  - { action: read, resource: '*.key', effect: deny }
+  - { action: read, resource: '*.p12', effect: deny }
+  - { action: read, resource: '*.pfx', effect: deny }
+  - { action: read, resource: '*.ppk', effect: deny }
+  - { action: read, resource: '*.ssh/*', effect: deny }
+  - { action: read, resource: '*id_rsa*', effect: deny }
+  - { action: read, resource: '*id_ed25519*', effect: deny }
+  - { action: read, resource: '*id_ecdsa*', effect: deny }
+  - { action: read, resource: '*.netrc', effect: deny }
+  - { action: read, resource: '*.npmrc', effect: deny }
+  - { action: read, resource: '*.pypirc', effect: deny }
+  - { action: read, resource: '*.aws/credentials*', effect: deny }
+  - { action: read, resource: 'opencode.json*', effect: deny }
+  - { action: read, resource: '*/opencode.json*', effect: deny }
+  - { action: read, resource: '*service.json', effect: deny }
 color: '#f59e0b'
 ---
 
