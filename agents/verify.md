@@ -2,10 +2,19 @@
 description: Independently review actual approved changes and return findings and acceptance evidence
 mode: subagent
 hidden: false
+steps: 30
 permissions:
   - { action: '*', resource: '*', effect: deny }
-  - { action: skill, resource: 'caveman', effect: allow }
   - { action: external_directory, resource: '*', effect: ask }
+  - { action: external_directory, resource: '~/.config/opencode/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.agents/skills/*', effect: allow }
+  - { action: external_directory, resource: '~/.claude/skills/*', effect: allow }
+  - { action: external_directory, resource: '/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/tmp/*', effect: allow }
+  - { action: external_directory, resource: '/var/folders/*/*/T/*', effect: allow }
+  - { action: external_directory, resource: '/private/var/folders/*/*/T/*', effect: allow }
   - { action: read, resource: '*', effect: allow }
   - { action: read, resource: '*.env', effect: deny }
   - { action: read, resource: '*.env.*', effect: deny }
