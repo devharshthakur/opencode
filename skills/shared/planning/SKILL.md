@@ -1,8 +1,15 @@
+---
+name: Shared planning procedure
+description: "Discovery boundaries, clarification rounds, and approval-ready plan format shared by planning commands."
+metadata:
+  opencode/autoinvoke: false
+---
+
 # Shared planning procedure
 
 Used by `/plan` and `/setup`. Stay in the current agent and model. The user may
 ask for the optional `planner` subagent: send it a bounded brief
-([agent-handoff](agent-handoff/SKILL.md)), then ask its open questions yourself.
+([agent-handoff](../agent-handoff/SKILL.md)), then ask its open questions yourself.
 Delegate to `explore` only when it avoids substantial reading in the parent.
 
 Load `opencode` before relying on OpenCode V2 behavior; plan reload behavior and
@@ -23,7 +30,7 @@ tests, Git mutations (including fetch and isolation), external mutations, or
 implementation dispatch.
 
 Reversible task-owned local services or containers are allowed when needed for
-discovery under [Resources](workflow/SKILL.md#resources): disposable storage outside
+discovery under [Resources](../workflow/SKILL.md#resources): disposable storage outside
 the checkout, read-only repository mounts, local-only listeners, no persistent
 storage. Ask before privileged containers, host-wide impact, persistent storage, or
 unclear side effects. `/ask` and `explore` keep stricter limits.
@@ -63,7 +70,7 @@ Revision: r<N>
 <gate block>
 ```
 
-End with the [plan gate](workflow/SKILL.md#plan-gates) and stop. After approval,
-follow [Execute](workflow/SKILL.md#execute): direct in the current session by
+End with the [plan gate](../workflow/SKILL.md#plan-gates) and stop. After approval,
+follow [Execute](../workflow/SKILL.md#execute): direct in the current session by
 default. Preserve the exact approved revision and scope. Local approval does not
 authorize staging, commits, or publishing.
