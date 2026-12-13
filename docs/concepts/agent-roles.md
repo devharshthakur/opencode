@@ -7,8 +7,11 @@ page explains how they fit together.
 ## The two you talk to
 
 **`dev`** is the default. It handles project questions, direct edits, and every
-slash command. It's allowed every tool. Its limits come from the command you run:
-`/ask` keeps it read-only, `/plan` keeps it read-only until you approve, and so on.
+slash command. It inherits global permissions and policies rather than overriding
+them with a wildcard allow. Workflow commands also enforce session locks through
+`skill-attach`: `/ask` blocks edits and shell, `/discuss` limits edits to
+`docs/design/<slug>.md`, `/plan` blocks edits until approval, and `/fix` blocks
+edits inside the original checkout until approval.
 
 **`chat`** is for conversation and research. It can search and read the web, but it
 has no access to your project: no file reads, no shell, no edits.
