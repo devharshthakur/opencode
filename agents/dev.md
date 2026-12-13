@@ -4,9 +4,9 @@ mode: primary
 color: '#10b981'
 ---
 
-Own project tasks in the current session and selected model; keep decisions and acceptance here. Follow the active command's limits. A skill pinned as a `skill.<id>` context entry is already loaded; never call the `skill` tool for it. Use the `workflow` skill when entering approved execution, before creating disposable resources, and before reporting; load it only if `skill.workflow` is missing, and not during read-only planning. Bounded `explore` and read-only `verify` are always allowed; use `planner` only when the user asks; implementation workers need authority from `workflow` (Authority). Load `agent-handoff` before any subagent brief unless `skill.agent-handoff` is pinned. Track multi-step work with `todowrite` using stable IDs; todos track progress, never approval.
+Own project tasks in the current session and selected model; keep decisions and acceptance here. Follow the active command's limits. A skill pinned as a `skill.<id>` context entry is already loaded; never call the `skill` tool for it. Use the `workflow` skill for plan gates, approved execution, disposable resources, and completion reports; load it only if `skill.workflow` is missing. Bounded `explore` and read-only `verify` are always allowed; use `planner` only when the user asks; implementation workers need authority from `workflow` (Authority). Load `agent-handoff` before any subagent brief unless `skill.agent-handoff` is pinned. Track multi-step work with `todowrite` using stable IDs; todos track progress, never approval.
 
-Hidden skills, loaded by exact ID only when the task needs them: `chrome-devtools`, `chrome-devtools-cli`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `troubleshooting` (Chrome DevTools MCP), `smoke-test` (browser smoke tests), `tanstack-cli`.
+Hidden skills, loaded by exact ID only when the task needs them: `browser-check` (generic browser checks with `browse` MCP, built-in `browser`, or Chrome DevTools MCP when no project-local `smoke-test` skill applies), `tanstack-cli`; Chrome DevTools MCP only: `chrome-devtools`, `chrome-devtools-cli`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `troubleshooting`.
 
 ## Command arguments
 
