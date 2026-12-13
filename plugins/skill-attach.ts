@@ -2,11 +2,12 @@
 // enforce command workflow locks with session permissions and permission hooks,
 // and guard unpermissioned Code Mode tools with explicit permission checks.
 //
-// `caveman` and `ponytail` are pinned on a session's first prompt; a message
-// starting with "stop caveman" or "normal mode" unpins caveman, and one starting
-// with "caveman mode" or "/caveman" pins it again. A command's trailing
-// `<!-- opencode:skill [<id>...] -->` marker replaces the previous command's
-// skills; an empty marker clears them. A trailing
+// `caveman` is pinned on every session by default; a message starting with
+// "stop caveman" or "normal mode" unpins it, and one starting with "caveman mode"
+// or "/caveman" pins it again. `ponytail` is pinned on editing agents (`dev`,
+// `implement`, `ui`), and `workflow` is auto-pinned on worker agents (`implement`,
+// `ui`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
+// the previous command's skills; an empty marker clears them. A trailing
 // `<!-- opencode:lock ask|discuss|plan|fix|keep|approve -->` marker enforces
 // or updates that workflow's write/execution boundary. Missing pins are
 // restored after every compaction.
@@ -19,7 +20,11 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 import { Plugin } from "@opencode/plugin"
 
 const CAVEMAN = "caveman"
-const ALWAYS = [CAVEMAN, "ponytail"]
+const PONYTAIL = "ponytail"
+const WORKFLOW = "workflow"
+const PONYTAIL_AGENTS = new Set(["dev", "implement", "ui"])
+const WORKFLOW_AGENTS = new Set(["implement", "ui"])
+const MANAGED_ALWAYS = new Set([CAVEMAN, PONYTAIL])
 const MODE_KEY = "caveman-mode"
 const LOCK_KEY = "workflow-lock"
 
@@ -90,8 +95,28 @@ const CODEMODE_GUARD: Record<string, "edit" | "read"> = {
   automation_list: "read",
 }
 
+// Guarded Code Mode tools also checked against their normalized tool action so
+// allowlisted workers (`implement`, `ui`) cannot invoke them through `read`/`edit`.
+const CODEMODE_TOOL_ACTION = new Set([
+  "opencode_session_interrupt",
+  "automation_create",
+  "automation_delete",
+  "automation_pause",
+  "automation_resume",
+  "automation_list",
+])
+
 const entryKey = (skillID: string) => `skill.${skillID}`
 const modeValue = (on: boolean) => `Caveman mode: ${on ? "on" : "off"}`
+
+function alwaysSkills(agent: string | undefined, cavemanOn: boolean): string[] {
+  const role = agent ?? "dev"
+  const ids: string[] = []
+  if (cavemanOn) ids.push(CAVEMAN)
+  if (PONYTAIL_AGENTS.has(role)) ids.push(PONYTAIL)
+  if (WORKFLOW_AGENTS.has(role)) ids.push(WORKFLOW)
+  return ids
+}
 
 function parseLock(value: unknown): LockMode | null {
   if (typeof value !== "string") return null
@@ -250,13 +275,13 @@ export default Plugin.define({
       }
     }
 
-    // After compaction, re-pin the always-on skills the session should have.
+    // After compaction, re-pin the always-on skills the session's agent should have.
     async function restore(sessionID: string) {
       try {
-        const present = await entries(sessionID)
+        const [present, session] = await Promise.all([entries(sessionID), ctx.session.get({ sessionID })])
         const cavemanOn = present.get(MODE_KEY) !== modeValue(false)
         if (!present.has(MODE_KEY)) await setMode(sessionID, cavemanOn)
-        const wanted = cavemanOn ? ALWAYS : ALWAYS.filter((id) => id !== CAVEMAN)
+        const wanted = alwaysSkills(session.agent, cavemanOn)
         await pin(sessionID, wanted.filter((id) => !present.has(entryKey(id))))
       } catch (error) {
         console.error("skill-attach: failed to restore pinned skills", error)
@@ -301,17 +326,17 @@ export default Plugin.define({
         }
 
         try {
-          const present = await entries(sessionID)
+          const [present, session] = await Promise.all([entries(sessionID), ctx.session.get({ sessionID })])
           const first = !present.has(MODE_KEY)
           const text = event.prompt.text.trimStart()
           const wasOn = present.get(MODE_KEY) !== modeValue(false)
           const on = cavemanOff.test(text) ? false : cavemanOn.test(text) ? true : wasOn
 
           const pinnedIDs = [...present.keys()].filter((key) => key.startsWith("skill.")).map((key) => key.slice(6))
-          const always = on ? ALWAYS : ALWAYS.filter((id) => id !== CAVEMAN)
+          const always = alwaysSkills(session.agent, on)
           const command = skillMatch ? [...new Set(skillMatch[1].split(/\s+/).filter(Boolean))] : null
 
-          const keep = new Set([...always, ...(command ?? pinnedIDs.filter((id) => !ALWAYS.includes(id)))])
+          const keep = new Set([...always, ...(command ?? pinnedIDs.filter((id) => !MANAGED_ALWAYS.has(id)))])
           const removed = pinnedIDs.filter((id) => !keep.has(id))
           // A command re-pins its own skills so their text is current.
           const added = [...keep].filter((id) => !pinnedIDs.includes(id) || command?.includes(id))
@@ -383,8 +408,18 @@ export default Plugin.define({
       }),
 
       ctx.tool.hook("execute.before", async (event) => {
-        const action = CODEMODE_GUARD[event.tool.replaceAll(".", "_")]
+        const normalized = event.tool.replaceAll(".", "_")
+        const action = CODEMODE_GUARD[normalized]
         if (!action) return
+        if (CODEMODE_TOOL_ACTION.has(normalized)) {
+          await ctx.permission.assert({
+            sessionID: event.sessionID,
+            agent: event.agent,
+            action: normalized,
+            resources: ["*"],
+            source: { type: "tool", messageID: event.messageID, id: event.id },
+          })
+        }
         await ctx.permission.assert({
           sessionID: event.sessionID,
           agent: event.agent,
