@@ -27,10 +27,12 @@ See [Commit and open a PR](../guides/commit-and-pr).
 
 ## Is it safe to let it run unattended?
 
-Be careful. The `dev` agent is allowed every tool, and the shipped `cli.json`
-accepts permission prompts automatically. oc's safety comes from its workflows:
-plans, gates, and separate delivery steps. If you need hard limits, tighten the
-permissions; see [Configuration](../reference/configuration#permissions).
+Be careful. Although the shipped `cli.json` prompts on `ask` rules, global `policies`
+hard-deny secret reads and force-pushing across every agent, and `/ask`, `/discuss`,
+`/plan`, `/improve`, `/setup`, and `/fix` enforce write and worker locks until
+approval, an unlocked `dev` session (or `/quick`) can still edit project files and
+run shell commands. Review permissions and policies before unattended runs; see
+[Configuration](../reference/configuration#policies).
 
 ## Why are the replies so short?
 

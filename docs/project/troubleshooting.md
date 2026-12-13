@@ -83,11 +83,12 @@ opencode service restart
 
 Config changes don't need a restart. OpenCode reloads them when you save.
 
-## Build the docs site locally
+## Validate config and build the docs site locally
 
 ```sh
 cd ~/.config/opencode
 npm install
+npm run check
 npm run docs:dev
 ```
 
