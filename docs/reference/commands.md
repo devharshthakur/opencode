@@ -11,6 +11,7 @@ choosing one, see [Choosing a command](../guides/).
 | [`/discuss`](#discuss) | Talk through a design and write a design record | Only the design record, if you agree |
 | [`/plan`](#plan) | Plan a change, then build it after approval | After approval |
 | [`/approve`](#approve) | Approve the pending plan, commit, or GitHub gate | Continues the approved work |
+| [`/build`](#build) | Execute a pasted or attached plan directly, no gate | Yes |
 | [`/quick`](#quick), `/qk` | Do a task straight away, no plan | Yes |
 | [`/fix`](#fix) | Investigate a bug, then repair it after approval | After approval |
 | [`/fix:quick`](#fix-quick) | Repair a small, known bug straight away | Yes |
@@ -82,6 +83,25 @@ Without an ID, it works only when exactly one gate is pending.
 `:brief` approves a plan gate but, instead of building, writes a self-contained
 brief for another model to execute. It can't be used on a commit or GitHub gate. See
 [Approval gates](../concepts/approval-gates).
+
+- **Skill:** `workflow`
+
+### `/build`
+
+```text
+/build [:branch | :worktree] <plan>
+```
+
+Executes a pasted or attached plan directly, without a separate approval gate,
+using the current session's model. Useful when you plan with a heavier model and
+copy the plan into a fresh session on a faster or cheaper model. Running `/build`
+is the approval; any copied `Gate:` block in the pasted plan is ignored.
+
+Without an argument, `/build` honors the plan's `Execution:` isolation mode (or
+defaults to your current checkout). `:branch` or `:worktree` overrides the checkout
+mode; use at most one. If no plan is supplied, or the plan has unanswered questions
+or no longer matches your checkout, `/build` stops instead of guessing. Changes stay
+local and uncommitted.
 
 - **Skill:** `workflow`
 

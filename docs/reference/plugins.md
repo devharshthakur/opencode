@@ -78,7 +78,7 @@ session permissions (`ctx.session.update`), so child subagents never inherit ext
 | `approve` | `/approve` | Unlocks `plan` and `fix` unless `:brief` or a non-plan gate ID is passed |
 
 Plain `approve r<N>` (without `:brief`) also unlocks `plan` and `fix`, and commands
-with `<!-- opencode:skill ... -->` and no lock marker (such as `/quick` or
+with `<!-- opencode:skill ... -->` and no lock marker (such as `/build`, `/quick`, or
 `/fix:quick`) clear any active lock.
 
 ### Code Mode guards
