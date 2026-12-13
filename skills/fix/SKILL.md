@@ -72,9 +72,9 @@ authority only where needed; otherwise stop with useful evidence preserved.
 ## 3. Discuss and propose the repair
 
 Resolve consequential choices before presenting a plan. Use the
-[approval plan](../shared/planning.md#approval-plan) format with
-`## Plan: <stable title>`, revision starting at 1, and a Markdown Todo checklist
-with stable IDs, prerequisites, and observable acceptance.
+[approval plan layout](references/output.md#approval-plan) with
+`## Plan: <stable title>`, `Revision: r<N>` starting at `r1`, and a Markdown
+Todo checklist with stable IDs, prerequisites, and observable acceptance.
 
 Explain the confirmed symptom/cause, proposed behavior, exclusions, alternatives,
 validation, and material risks. Major refactors are allowed in the proposal when

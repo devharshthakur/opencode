@@ -12,7 +12,7 @@ checkpoints and permission requests when due.
 
 ```markdown
 ## Plan: <stable title>
-Revision: <N>
+Revision: r<N>
 
 Issue: <actual vs expected behavior and impact>
 Cause: <confirmed cause and decisive evidence>

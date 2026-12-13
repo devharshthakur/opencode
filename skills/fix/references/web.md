@@ -27,7 +27,8 @@ web services, databases, or web storage. Core `fix` remains project-agnostic.
 
 ## Select methods only when needed
 
-- Use `smoke-test` for a broad, shallow browser pass. Follow its server reuse,
+- Use `browser-check` (or a project-local `smoke-test` skill if the project defines
+  one) for a broad, shallow browser pass. Follow its server reuse,
   connected browser (`browse` MCP, built-in `browser`, or Chrome DevTools MCP),
   evidence, and no-unrequested-repair rules. Its default ports are not proof the
   server belongs to this diagnostic environment; resolve a target mismatch before
@@ -41,8 +42,8 @@ web services, databases, or web storage. Core `fix` remains project-agnostic.
   `debug-optimize-lcp`, or `memory-leak-debugging` only for their specific
   symptoms. Load `troubleshooting` on Chrome DevTools MCP connection/target
   failures.
-- Load `modern-web-guidance` before HTML/CSS/client-side JavaScript work at its
-  stated trigger, and current library documentation when relying on external APIs.
+- Check current official library documentation before relying on external APIs
+  or web framework behavior.
 
 Verify the reported scenario, relevant console/network errors, and narrow causal
 predictions. A passing smoke test alone does not establish the root cause.
