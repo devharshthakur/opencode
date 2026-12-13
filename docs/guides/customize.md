@@ -14,7 +14,7 @@ Each agent's model is set in `opencode.jsonc` under `agents`:
 ```jsonc
 "agents": {
   "dev":       { "model": "opencode-go/deepseek-v4.1-flash#high" },
-  "implement": { "model": "opencode-go/deepseek-v4.1-flash#max" },
+  "implement": { "model": "opencode-go/subq-savant-1.4-free#max" },
   "verify":    { "model": "opencode-go/gpt-6-luna#high" },
 }
 ```
@@ -46,15 +46,14 @@ before reading `.env` files:
 { "action": "read", "resource": "*.env", "effect": "ask" }
 ```
 
-The effect can be `allow`, `ask`, or `deny`.
-
-::: danger `dev` allows everything
-The `dev` agent is allowed every tool, including shell commands and reads of
-sensitive files. Its safety comes from the workflows, not from permissions. Tighten it in `agents/dev.md` if you need hard limits.
-:::
-
-The shipped `cli.json` also accepts every `ask` prompt automatically. To be asked
-for real, see [permission prompts](../reference/configuration#permissions).
+The effect can be `allow`, `ask`, or `deny`. `dev` has no permission override in
+`agents/dev.md`, so it inherits global `permissions` and `policies`. Global
+`policies` hard-deny reading `.env`/key/SSH/credential/`*service.json` files (except
+`*.env.example`) and force-pushing across every agent, and the shipped `cli.json`
+prompts on `ask` rules (`"permissions": "prompt"`). Read-only and planning commands
+also lock `dev` via `skill-attach`; see
+[Policies](../reference/configuration#policies) and
+[Workflow locks](../reference/plugins#workflow-locks).
 
 ## MCP servers
 
@@ -118,7 +117,9 @@ $ARGUMENTS
 <!-- opencode:skill -->
 ```
 
-`$ARGUMENTS` is replaced with whatever you type after the command. The comment on
-the last line lists the skills the command needs, such as
-`<!-- opencode:skill plan -->`; leave it empty for none. See
-[Commands and skills](/concepts/commands-and-skills) for how that works.
+`$ARGUMENTS` is replaced with whatever you type after the command. The trailing
+comment lists the skills the command needs, such as `<!-- opencode:skill plan -->`;
+leave it empty for none. You can also append
+`<!-- opencode:lock ask|discuss|plan|fix|keep -->` to enforce a workflow lock. See
+[Commands and skills](/concepts/commands-and-skills) and
+[Plugins](/reference/plugins#workflow-locks) for how markers work.

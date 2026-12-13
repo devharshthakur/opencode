@@ -53,11 +53,12 @@ zero-data-retention: your prompts may be used for training. Pick another model
 before working on private code.
 :::
 
-::: warning Permission prompts
-The shipped `cli.json` accepts every permission prompt automatically, so the
-sample's "ask before reading `.env`" rules never actually ask. To be prompted, set
-`session.permissions` to `"prompt"`. See
-[Permissions](/reference/configuration#permissions).
+::: tip Permission prompts and policies
+The shipped `cli.json` sets `"permissions": "prompt"`, so `ask` rules prompt you in
+the terminal. Global `policies` in `opencode.sample.jsonc` also hard-deny reading
+`.env`, key, SSH, credential, and `*service.json` files (except `*.env.example`) plus
+`git push` force flags across every agent. See
+[Policies](/reference/configuration#policies).
 :::
 
 ## 4. Add API keys
