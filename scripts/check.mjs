@@ -92,6 +92,19 @@ function validateOpencodeConfig(relPath, { checkNoInlineSecrets }) {
     fail(`${relPath}: expected native compaction with auto: true and buffer`)
   }
 
+  const permissions = Array.isArray(config.permissions) ? config.permissions : []
+  const idxExtAsk = permissions.findIndex(
+    (r) => r?.action === "external_directory" && r?.resource === "*" && r?.effect === "ask",
+  )
+  for (const allowedDir of ["~/.config/opencode/skills/*", "/tmp/*", "/private/var/folders/*/*/T/*"]) {
+    const idxAllow = permissions.findIndex(
+      (r) => r?.action === "external_directory" && r?.resource === allowedDir && r?.effect === "allow",
+    )
+    if (idxExtAsk === -1 || idxAllow === -1 || idxAllow < idxExtAsk) {
+      fail(`${relPath}: permissions must allow external_directory ${allowedDir} after external_directory * ask`)
+    }
+  }
+
   const policies = config.policies
   if (!Array.isArray(policies) || policies.length === 0) {
     fail(`${relPath}: missing "policies" array`)
@@ -206,12 +219,32 @@ for (const name of agentFiles) {
   }
 
   if (modeMatch?.[1] === "subagent") {
+    if (!/action:\s*['"]?\*['"]?,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*deny/.test(fm)) {
+      fail(`${rel}: subagent must start with a wildcard deny (* -> deny) allowlist`)
+    }
     for (const pattern of ["*.env", "*service.json", "opencode.json*"]) {
       if (!fm.includes(pattern)) fail(`${rel}: subagent missing protected-file deny for ${pattern}`)
     }
-    if (name === "implement.md") {
-      for (const action of ["subagent", "browser", "browse_*", "chrome-devtools_*"]) {
-        if (!fm.includes(action)) fail(`${rel}: missing deny rule for ${action}`)
+    for (const pattern of ["~/.config/opencode/skills/*", "/tmp/*", "/private/var/folders/*/*/T/*"]) {
+      if (!fm.includes(pattern)) fail(`${rel}: subagent missing external_directory allow for ${pattern}`)
+    }
+    if (name === "explore.md" || name === "planner.md" || name === "verify.md") {
+      if (!/^steps:\s*[1-9]\d*\s*$/m.test(fm)) {
+        fail(`${rel}: read-only subagent must define a positive frontmatter "steps" cap`)
+      }
+    }
+    if (name === "implement.md" || name === "ui.md") {
+      if (!/action:\s*execute,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: worker must allow execute for Code Mode Context7 lookups`)
+      }
+      if (!/action:\s*['"]?\*context7_\*['"]?,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: worker must allow *context7_* for documentation lookups`)
+      }
+      for (const forbidden of ["question", "subagent", "browser", "browse_*", "chrome-devtools_*"]) {
+        const escaped = forbidden.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        if (new RegExp(`action:\\s*['"]?${escaped}['"]?,[^\\n]*effect:\\s*allow`).test(fm)) {
+          fail(`${rel}: worker must not allow ${forbidden}`)
+        }
       }
     }
     if (name === "planner.md" && !/action:\s*execute,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
@@ -230,6 +263,7 @@ const expectedLocks = {
   "plan.md": "plan",
   "improve.md": "plan",
   "setup.md": "plan",
+  "create:skill.md": "plan",
   "fix.md": "fix",
   "use:worker.md": "keep",
   "approve.md": "approve",
@@ -239,8 +273,15 @@ const commandFiles = readdirSync(join(root, "commands"))
   .filter((name) => name.endsWith(".md"))
   .sort()
 
-for (const name of commandFiles) {
-  const rel = join("commands", name)
+const projectCommandDir = join(root, ".opencode", "commands")
+const projectCommandFiles = existsSync(projectCommandDir)
+  ? readdirSync(projectCommandDir)
+      .filter((name) => name.endsWith(".md"))
+      .sort()
+  : []
+
+function validateCommandFile(dirRel, name, { checkExpectedLock }) {
+  const rel = join(dirRel, name)
   const content = readFileSync(join(root, rel), "utf8")
   const fm = parseFrontmatter(content)
   if (!fm || !/^description:\s*\S+/m.test(fm)) fail(`${rel}: missing frontmatter "description"`)
@@ -276,24 +317,85 @@ for (const name of commandFiles) {
     fail(`${rel}: malformed or non-trailing <!-- opencode:lock ... --> marker`)
   }
 
-  const expectedLock = expectedLocks[name] ?? null
-  if (foundLock !== expectedLock) {
-    fail(`${rel}: expected lock marker ${JSON.stringify(expectedLock)}, found ${JSON.stringify(foundLock)}`)
+  if (checkExpectedLock) {
+    const expectedLock = expectedLocks[name] ?? null
+    if (foundLock !== expectedLock) {
+      fail(`${rel}: expected lock marker ${JSON.stringify(expectedLock)}, found ${JSON.stringify(foundLock)}`)
+    }
   }
 
-  if (name === "approve.md" && !/\nApproval input:\n\$ARGUMENTS\b/.test(content)) {
+  if (dirRel === "commands" && name === "approve.md" && !/\nApproval input:\n\$ARGUMENTS\b/.test(content)) {
     fail("commands/approve.md: must place $ARGUMENTS under an `Approval input:` line")
   }
 }
 
-// 5. Docs case-insensitive AGENTS.md guard
+for (const name of commandFiles) validateCommandFile("commands", name, { checkExpectedLock: true })
+for (const name of projectCommandFiles) validateCommandFile(join(".opencode", "commands"), name, { checkExpectedLock: false })
+
+// 5. Markdown links and explicit skill-load checks across prompts
+const builtinSkillIDs = new Set(["opencode"])
+const promptFiles = [
+  join(root, "AGENTS.md"),
+  ...agentFiles.map((name) => join(root, "agents", name)),
+  ...commandFiles.map((name) => join(root, "commands", name)),
+  ...projectCommandFiles.map((name) => join(projectCommandDir, name)),
+  ...walkFiles(join(root, "skills")).filter((file) => file.endsWith(".md")),
+]
+
+function stripCodeBlocks(source) {
+  return source.replace(/```[\s\S]*?```|````[\s\S]*?````/g, "")
+}
+
+function headingSlugs(source) {
+  const slugs = new Set()
+  for (const match of stripCodeBlocks(source).matchAll(/^#{1,6}\s+(.+)$/gm)) {
+    const slug = match[1]
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+    if (slug) slugs.add(slug)
+  }
+  return slugs
+}
+
+for (const file of promptFiles) {
+  const rel = relative(root, file)
+  const content = stripCodeBlocks(readFileSync(file, "utf8"))
+
+  for (const match of content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    const target = match[1].trim()
+    if (!target || /^(https?:|mailto:|#|<)/.test(target)) continue
+    const [rawPath, anchor] = target.split("#")
+    const resolved = resolve(dirname(file), rawPath)
+    if (!existsSync(resolved)) {
+      fail(`${rel}: broken relative link "${target}"`)
+      continue
+    }
+    if (anchor && resolved.endsWith(".md")) {
+      const slugs = headingSlugs(readFileSync(resolved, "utf8"))
+      if (!slugs.has(anchor)) {
+        fail(`${rel}: broken anchor "#${anchor}" in "${target}"`)
+      }
+    }
+  }
+
+  for (const match of content.matchAll(/\bLoad\s+`([a-z0-9-]+)`/g)) {
+    const id = match[1]
+    if (!skillIDs.has(id) && !builtinSkillIDs.has(id)) {
+      fail(`${rel}: references unknown skill "${id}" in Load directive`)
+    }
+  }
+}
+
+// 6. Docs case-insensitive AGENTS.md guard
 for (const file of walkFiles(join(root, "docs"))) {
   if (/^agents\.md$/i.test(basename(file))) {
     fail(`${relative(root, file)}: rename to avoid macOS case-insensitive AGENTS.md auto-injection`)
   }
 }
 
-// 6. TypeScript check for plugins
+// 7. TypeScript check for plugins
 function runTypecheck() {
   const candidates = [
     ["tsc", ["--noEmit"]],
@@ -322,6 +424,8 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `oc check passed: ${agentFiles.length} agents, ${commandFiles.length} commands, ${skillIDs.size} skills` +
+  `oc check passed: ${agentFiles.length} agents, ${commandFiles.length} commands` +
+    (projectCommandFiles.length > 0 ? ` (+${projectCommandFiles.length} project)` : "") +
+    `, ${skillIDs.size} skills` +
     (typechecker ? `, typecheck via \`${typechecker}\`` : " (typecheck skipped: neither tsc nor bun found)"),
 )
