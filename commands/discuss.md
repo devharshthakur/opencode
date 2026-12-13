@@ -8,3 +8,4 @@ Follow the pinned `discuss` skill (entry `skill.discuss`); load it with the `ski
 Topic:
 $ARGUMENTS
 <!-- opencode:skill discuss -->
+<!-- opencode:lock discuss -->

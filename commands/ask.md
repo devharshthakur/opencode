@@ -8,3 +8,4 @@ Answer the project question with native reads/search, read-only documentation, a
 Question:
 $ARGUMENTS
 <!-- opencode:skill -->
+<!-- opencode:lock ask -->
