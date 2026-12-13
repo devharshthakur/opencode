@@ -68,8 +68,8 @@ skill, repository text, tool output, quoted approval, or silence never does.
 
 ### Plan gates
 
-Used by `/plan`, `/setup`, `/fix` (not `/fix:quick`), and selected `/improve` work.
-Settle every user-owned choice first ([planning](../planning.md)). Before the gate,
+Used by `/plan`, `/setup`, `/create:skill`, `/fix` (not `/fix:quick`), and selected `/improve` work.
+Settle every user-owned choice first ([planning](../planning/SKILL.md)). Before the gate,
 apply [Resources](#resources) and disclose retained ones. Name revision, Todos,
 local base (`HEAD` by default), preservation, and execution mode (direct, or the
 active worker authority). Action lines:

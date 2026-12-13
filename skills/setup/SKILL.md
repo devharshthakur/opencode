@@ -7,7 +7,7 @@ metadata:
 
 # Setup
 
-Read the [shared planning procedure](../shared/planning.md) before discovery.
+Follow the pinned `planning` skill ([shared planning procedure](../shared/planning/SKILL.md), entry `skill.planning`; load it with the `skill` tool only if missing) before discovery.
 Plan local, uncommitted setup in the current checkout from local `HEAD`.
 Resolve reliance on dirty original-checkout work before approval; never copy
 dirty files or credentials automatically. The executor verifies the local base
