@@ -87,9 +87,20 @@ folder, so your current checkout stays exactly as it is. See
 
 ### Hand the plan to another model
 
-Reply `approve r1 :brief` to approve the plan but stop before building. oc writes
-a short, self-contained brief instead. You can then compact the session, switch to
-a different model, and ask it to execute the brief.
+To save cost in a fresh session, copy the plan from `/plan`, open a new session with
+a different model, and paste it into `/build`:
+
+```text
+/build <pasted plan>
+```
+
+Running `/build` approves and executes the plan directly without another approval
+turn, honoring the plan's `Execution:` isolation mode (or `:branch` / `:worktree` if
+you pass one).
+
+To hand off inside the same session instead, reply `approve r1 :brief` to approve
+the plan and write a short, self-contained brief. You can then compact the session,
+switch to a different model, and ask it to execute the brief.
 
 ### Let helpers build it
 

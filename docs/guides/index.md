@@ -12,6 +12,7 @@ to find it.
 | Think through a design before building it | `/discuss` | Only a design note, if you agree |
 | Make a small, obvious change right now | `/quick` (or `/qk`) | Yes, without a plan |
 | Build a feature or a multi-file change | `/plan` | After you approve |
+| Execute a plan copied from `/plan` in a fresh session | `/build` | Yes, without another gate |
 | Fix a bug whose cause you don't know | `/fix` | After you approve |
 | Fix a small bug you already understand | `/fix:quick` | Yes, without a plan |
 | Find what's worth improving | `/improve` | Only the findings you pick, after you approve |

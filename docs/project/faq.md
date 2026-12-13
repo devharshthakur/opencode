@@ -21,7 +21,8 @@ See [Commit and open a PR](../guides/commit-and-pr).
 ## Can it change files without asking?
 
 `/plan`, `/fix`, `/improve`, and `/setup` change nothing until you approve.
-`/quick` and `/fix:quick` change files straight away; that's what they're for.
+`/quick`, `/fix:quick`, and `/build` (for a plan you supply) change files straight
+away; that's what they're for.
 `/ask` and `/discuss` are read-only. See
 [Choosing a command](../guides/).
 
