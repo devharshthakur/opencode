@@ -61,7 +61,7 @@ Hidden; loaded by exact name for the matching tool.
 
 | Skill | Used for |
 | :--- | :--- |
-| `smoke-test` | Smoke testing a web app in the browser. |
+| `smoke-test` | Smoke testing a web app using whichever browser tool is connected (`browse` MCP, built-in `browser`, or Chrome DevTools MCP). |
 | `tanstack-cli` | The TanStack CLI: scaffolding apps, add-ons, and docs lookups. |
 | `chrome-devtools` | Debugging and automating pages through the Chrome DevTools MCP server. |
 | `chrome-devtools-cli` | Scripting Chrome DevTools from the shell. |
@@ -72,8 +72,9 @@ Hidden; loaded by exact name for the matching tool.
 | `memory-leak-debugging` | Heap snapshots and memory leaks. |
 | `troubleshooting` | Chrome DevTools MCP connection problems. |
 
-The Chrome DevTools skills live in `skills/chrome-dev-tools/` and need the
-`chrome-devtools` MCP server, which is disabled in the sample config.
+The Chrome DevTools skills live in `skills/chrome-dev-tools/` and are used when the
+`chrome-devtools` MCP server (disabled in the sample config) is enabled; `smoke-test`
+also works directly with `browse` MCP or OpenCode Desktop's built-in `browser`.
 
 ## Helper scripts
 
