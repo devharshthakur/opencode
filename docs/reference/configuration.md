@@ -11,7 +11,7 @@ What each setting in oc's config files does. For step-by-step changes, see
 | `opencode.sample.jsonc` | Yes | The starting point you copy to `opencode.jsonc`. Uses only `{env:...}` references for keys. |
 | `cli.json` | Yes | Terminal interface settings: theme, diffs, notifications, permission prompts. |
 | `AGENTS.md` | Yes | Rules every agent follows. |
-| `package.json` | Yes | The plugin dependency and the docs site scripts. |
+| `package.json` | Yes | The plugin dependency, config check (`npm run check`), and docs site scripts. |
 
 `service.json` is also ignored by Git. OpenCode writes it; don't edit or commit it.
 
@@ -69,37 +69,63 @@ Commands use the session model. See [Commands](./commands).
 ],
 ```
 
-These rules apply to every agent unless the agent's own file overrides them. The
-sample asks before:
+These rules apply to every agent unless the agent's own file overrides them (`dev`
+has no permission override and inherits these rules directly). The sample asks
+before:
 
 - touching files outside the project folder;
 - reading `.env` and `.env.*` files (`.env.example` is allowed);
 - reading keys, certificates, SSH keys, and credential files such as `.netrc`,
   `.npmrc`, `.pypirc`, and `.aws/credentials`.
 
-Each rule's `effect` is `allow`, `ask`, or `deny`. The read-only helpers deny these
-files outright; see [Protected files](./agents#protected-files).
+Each rule's `effect` is `allow`, `ask`, or `deny`. The shipped `cli.json` sets
+`"session": { "permissions": "prompt" }` so `ask` rules prompt you in the terminal.
 
-::: danger Permission prompts are auto-accepted
-The shipped `cli.json` sets `"permissions": "autoaccept"`, which accepts every
-`ask` automatically in the terminal interface. With it, the rules above never stop
-an agent; `deny` rules still apply. Set it to `"prompt"` to approve each request
-yourself:
+### Policies
 
-```json
-"session": { "permissions": "prompt" }
+```jsonc
+"policies": [
+  { "action": "tool.use", "resource": "read:*.env", "effect": "deny" },
+  { "action": "tool.use", "resource": "read:*.env.*", "effect": "deny" },
+  { "action": "tool.use", "resource": "read:*.env.example", "effect": "allow" },
+  // ...keys, SSH, credentials, *service.json, and force-push flags
+  { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" },
+],
 ```
-:::
+
+`policies` (`tool.use`) run after agent permissions and saved approvals, hard-denying
+matching calls across every agent (including `dev`) without prompting. The sample
+blocks reading `.env`/key/SSH/credential/`*service.json` files (lifting
+`*.env.example` with `allow`) and blocks `git push` with `--force` or `-f`.
+`opencode.json*` stays denied in helper agents only so `dev` can edit OpenCode
+configuration; see [Protected files](./agents#protected-files).
 
 ### Compaction
 
 ```jsonc
-"compaction": { "auto": false, "background": false, "keep": { "tokens": 0 } },
+"compaction": {
+  "auto": true,
+  "background": false,
+  "keep": { "tokens": 0 },
+  "buffer": "20%",
+},
 ```
 
-OpenCode's automatic compaction is off because the `skill-attach` plugin triggers it
-instead, and no recent conversation is kept next to the summary. See
+OpenCode's native automatic compaction compacts when the session nears the active
+model's context limit, reserving 20% headroom (`buffer: "20%"`) and keeping no recent
+turns beside the summary (`keep.tokens: 0`). See
 [Compaction](../concepts/compaction).
+
+### Warming and worktrees
+
+```jsonc
+"warming": false,
+```
+
+Set `"warming": true` in your local `opencode.jsonc` to keep prompt caches warm
+across idle pauses (uses extra requests). `worktree.directory` is intentionally left
+unset because OpenCode V2's default already isolates worktrees per project ID outside
+your checkout.
 
 ### Todo list
 
@@ -149,9 +175,10 @@ Notable shipped settings:
 
 | Setting | Value | Effect |
 | :--- | :--- | :--- |
-| `theme` | `opencode-classic`, dark | Uses the OpenCode Classic theme in dark mode. |
+| `theme` | `system`, dark | Follows the terminal theme in dark mode. |
 | `session.sidebar` | `hide` | Hides the session sidebar. |
-| `session.permissions` | `autoaccept` | Accepts every permission request automatically. See the warning above. |
+| `session.permissions` | `prompt` | Prompts for approval on `ask` permission rules. |
+| `session.verbosity` | `low` | Summarizes each run of tools and thoughts in the transcript. |
 | `session.thinking` | `hide` | Hides model reasoning. |
 | `session.tps` | `true` | Shows output tokens per second. |
 | `diffs.view` | `unified` | Shows diffs in one column. |

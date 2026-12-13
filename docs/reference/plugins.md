@@ -5,8 +5,9 @@ only dependency is `@opencode/plugin`, pinned in `package.json`.
 
 ## `skill-attach`
 
-Keeps the right skills active for the whole session, including after
-[compaction](../concepts/compaction).
+Keeps the right skills active across the session (including after
+[compaction](../concepts/compaction)), enforces command workflow locks, and guards
+unpermissioned Code Mode tools.
 
 ### Pinning
 
@@ -14,8 +15,8 @@ A pinned skill is stored in the session's instructions, under the key
 `skill.<id>`, rather than in the conversation. The plugin:
 
 1. pins `caveman` and `ponytail` on the session's first message;
-2. reads the marker on a command's last line and pins those skills, replacing the
-   previous command's skills;
+2. reads trailing `<!-- opencode:skill ... -->` markers on a command and pins those
+   skills, replacing the previous command's skills;
 3. clears the previous command's skills when the marker is empty;
 4. re-pins any missing always-on skills after every compaction.
 
@@ -52,11 +53,51 @@ It reacts only at the start of a message:
 
 `/caveman status` reports the mode without changing it.
 
-### Compaction trigger
+### Workflow locks
 
-When a session's context reaches 180,000 tokens, the plugin asks OpenCode to
-compact it, once per compaction. It also adds a note to the compaction prompt so the
-summary lists any skills the agent loaded on its own.
+Commands can also include a trailing lock marker:
+
+```md
+<!-- opencode:lock plan -->
+```
+
+The marker is stripped before the model sees the prompt, and the active lock is
+stored in the session instruction entry `workflow-lock` alongside pure-`deny`
+session permissions (`ctx.session.update`), so child subagents never inherit extra
+`allow` rules:
+
+| Marker | Commands | Enforcement |
+| :--- | :--- | :--- |
+| `ask` | `/ask` | Denies `edit`, `shell`, and `implement`/`ui` subagents |
+| `discuss` | `/discuss` | Denies `shell` and `implement`/`ui` subagents; `permission.hook("evaluate")` denies every `edit` outside `docs/design/<slug>.md` |
+| `plan` | `/plan`, `/improve`, `/setup` | Denies `edit` and `implement`/`ui` subagents until approval |
+| `fix` | `/fix` | Denies `implement`/`ui` subagents; `permission.hook("evaluate")` denies every `edit` inside the original checkout until approval |
+| `keep` | `/use:worker` | Preserves the current workflow lock |
+| `approve` | `/approve` | Unlocks `plan` and `fix` unless `:brief` or a non-plan gate ID is passed |
+
+Plain `approve r<N>` (without `:brief`) also unlocks `plan` and `fix`, and commands
+with `<!-- opencode:skill ... -->` and no lock marker (such as `/quick` or
+`/fix:quick`) clear any active lock.
+
+### Code Mode guards
+
+A `tool.hook("execute.before")` hook calls `ctx.permission.assert` on built-in Code
+Mode tools that bypass normal file permissions:
+
+- `opencode_worktree_create`, `opencode_worktree_remove`, `opencode_session_move`,
+  `opencode_session_interrupt`, `opencode_session_rename`, and
+  `automation_create`/`delete`/`pause`/`resume` require `edit`;
+- `opencode_worktree_list` and `automation_list` require `read`.
+
+This keeps read-only agents (`chat`, `planner`) and locked sessions from mutating
+worktrees, sessions, or automations through Code Mode.
+
+### Compaction note
+
+OpenCode handles automatic compaction natively (`compaction.auto` and `buffer` in
+`opencode.jsonc`). `skill-attach` adds a note to the compaction prompt so the summary
+lists any skills the agent loaded on its own, and restores missing always-on pins
+after compaction ends.
 
 ### Change it
 
@@ -65,7 +106,8 @@ The settings are constants at the top of `plugins/skill-attach.ts`:
 | Constant | Default | Meaning |
 | :--- | :--- | :--- |
 | `ALWAYS` | `caveman`, `ponytail` | Skills pinned in every session |
-| `COMPACTION_THRESHOLD` | `180_000` | Context size, in tokens, that triggers compaction |
+| `LOCK_PERMISSIONS` | Per-mode deny rules | Session permissions applied for `ask`, `discuss`, `plan`, and `fix` |
+| `CODEMODE_GUARD` | `opencode_*`, `automation_*` | Code Mode tools checked via `ctx.permission.assert` |
 
 ## `english-output`
 
