@@ -1,6 +1,7 @@
 {
   "version": "1.0.0-beta",
   "scripts": {
+    "check": "node scripts/check.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
