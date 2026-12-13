@@ -19,7 +19,7 @@
     "grouping": "auto",
     "image_preview": true,
     "tps": true,
-    "permissions": "autoaccept",
+    "permissions": "prompt",
     "verbosity": "low",
     "markdown": "rendered",
     "new_location": "launch"
