@@ -6,6 +6,7 @@
   },
 
   "diffs": {
+    "source": "working",
     "wrap": "none",
     "tree": true,
     "view": "unified",
@@ -15,6 +16,7 @@
   "session": {
     "sidebar": "hide",
     "scrollbar": false,
+    "submit_scroll": "keep",
     "thinking": "hide",
     "grouping": "auto",
     "image_preview": true,
@@ -27,7 +29,8 @@
   "prompt": {
     "paste": "full",
     "editor": true,
-    "image_preview": true
+    "image_preview": true,
+    "hints": false
   },
   "tabs": {
     "mode": "off",
@@ -38,8 +41,9 @@
   "attention": {
     "notifications": true,
     "sound": true,
-    "volume": 0.7
+    "volume": 0.8
   },
+  "highlights": false,
   "animations": true,
   "scroll": {
     "speed": 3,
@@ -47,6 +51,10 @@
   },
   "debug": {
     "devtools": false
+  },
+  "experimental": {
+    "session-find": true,
+    "compaction_fold": true
   },
   "terminal": {
     "copy": "select",

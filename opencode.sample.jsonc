@@ -19,6 +19,8 @@
     "dev": { "model": "opencode-go/deepseek-v4.1-flash#high" },
     "chat": { "model": "opencode-go/deepseek-v4.1-flash#high" },
     "explore": { "model": "opencode-go/beam-contributor#max" },
+    "auditor": { "model": "opencode-go/deepseek-v4.1-flash#max" },
+    "lead": { "model": "opencode-go/deepseek-v4.1-flash#high" },
     "implement": { "model": "opencode-go/subq-savant-1.4-free#max" },
     "verify": { "model": "opencode-go/gpt-6-luna#high" },
     "ui": { "model": "opencode-go/gpt-6-luna#high" },
