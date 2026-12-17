@@ -59,6 +59,8 @@ approve it with `approve r1` as usual. See [Plan and build](./plan-and-build).
 
 ## Helpers are allowed
 
-Work that starts from `/improve` may use the `implement` and `ui` helper agents
-without a separate `/use:worker`. oc can still do the work itself. See
-[Use workers](./use-workers).
+`:standard` and `:deep` audits delegate parallel `explore` sweeps and evidence
+vetting to the read-only `auditor` coordinator, while `:quick` runs directly in
+`dev`. Work that starts from `/improve` may also use `lead` (for multi-step
+plans), `implement`, and `ui` without a separate `/use:worker`. oc can still do
+the work itself. See [Use workers](./use-workers).
