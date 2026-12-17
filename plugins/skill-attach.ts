@@ -5,8 +5,9 @@
 // `caveman` is pinned on every session by default; a message starting with
 // "stop caveman" or "normal mode" unpins it, and one starting with "caveman mode"
 // or "/caveman" pins it again. `ponytail` is pinned on editing agents (`dev`,
-// `implement`, `ui`), and `workflow` is auto-pinned on worker agents (`implement`,
-// `ui`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
+// `implement`, `ui`), `workflow` is auto-pinned on worker agents (`implement`,
+// `ui`, `lead`), and `agent-handoff` is auto-pinned on coordinator agents (`lead`,
+// `auditor`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
 // the previous command's skills; an empty marker clears them. A trailing
 // `<!-- opencode:lock ask|discuss|plan|fix|keep|approve -->` marker enforces
 // or updates that workflow's write/execution boundary. Missing pins are
@@ -22,8 +23,10 @@ import { Plugin } from "@opencode/plugin"
 const CAVEMAN = "caveman"
 const PONYTAIL = "ponytail"
 const WORKFLOW = "workflow"
+const AGENT_HANDOFF = "agent-handoff"
 const PONYTAIL_AGENTS = new Set(["dev", "implement", "ui"])
-const WORKFLOW_AGENTS = new Set(["implement", "ui"])
+const WORKFLOW_AGENTS = new Set(["implement", "ui", "lead"])
+const HANDOFF_AGENTS = new Set(["lead", "auditor"])
 const MANAGED_ALWAYS = new Set([CAVEMAN, PONYTAIL])
 const MODE_KEY = "caveman-mode"
 const LOCK_KEY = "workflow-lock"
@@ -55,20 +58,24 @@ const LOCK_PERMISSIONS: Record<LockMode, readonly DenyRule[]> = {
     { action: "shell", resource: "*", effect: "deny" },
     { action: "subagent", resource: "implement", effect: "deny" },
     { action: "subagent", resource: "ui", effect: "deny" },
+    { action: "subagent", resource: "lead", effect: "deny" },
   ],
   discuss: [
     { action: "shell", resource: "*", effect: "deny" },
     { action: "subagent", resource: "implement", effect: "deny" },
     { action: "subagent", resource: "ui", effect: "deny" },
+    { action: "subagent", resource: "lead", effect: "deny" },
   ],
   plan: [
     { action: "edit", resource: "*", effect: "deny" },
     { action: "subagent", resource: "implement", effect: "deny" },
     { action: "subagent", resource: "ui", effect: "deny" },
+    { action: "subagent", resource: "lead", effect: "deny" },
   ],
   fix: [
     { action: "subagent", resource: "implement", effect: "deny" },
     { action: "subagent", resource: "ui", effect: "deny" },
+    { action: "subagent", resource: "lead", effect: "deny" },
   ],
 }
 
@@ -85,10 +92,13 @@ const CODEMODE_GUARD: Record<string, "edit" | "read"> = {
   opencode_worktree_create: "edit",
   opencode_worktree_remove: "edit",
   opencode_worktree_list: "read",
+  opencode_session_create: "edit",
+  opencode_session_prompt: "edit",
   opencode_session_move: "edit",
   opencode_session_interrupt: "edit",
   opencode_session_rename: "edit",
   automation_create: "edit",
+  automation_update: "edit",
   automation_delete: "edit",
   automation_pause: "edit",
   automation_resume: "edit",
@@ -96,10 +106,13 @@ const CODEMODE_GUARD: Record<string, "edit" | "read"> = {
 }
 
 // Guarded Code Mode tools also checked against their normalized tool action so
-// allowlisted workers (`implement`, `ui`) cannot invoke them through `read`/`edit`.
+// allowlisted agents cannot invoke them through `read`/`edit`.
 const CODEMODE_TOOL_ACTION = new Set([
+  "opencode_session_create",
+  "opencode_session_prompt",
   "opencode_session_interrupt",
   "automation_create",
+  "automation_update",
   "automation_delete",
   "automation_pause",
   "automation_resume",
@@ -115,6 +128,7 @@ function alwaysSkills(agent: string | undefined, cavemanOn: boolean): string[] {
   if (cavemanOn) ids.push(CAVEMAN)
   if (PONYTAIL_AGENTS.has(role)) ids.push(PONYTAIL)
   if (WORKFLOW_AGENTS.has(role)) ids.push(WORKFLOW)
+  if (HANDOFF_AGENTS.has(role)) ids.push(AGENT_HANDOFF)
   return ids
 }
 
