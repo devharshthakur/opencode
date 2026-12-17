@@ -15,11 +15,11 @@ adds method, never authority. Tool permissions and denials stay binding.
 This section is the single definition of worker authority.
 
 The current session executes every task with its selected model, including `/plan`,
-`/build`, `/fix*`, and `/setup`. Bounded `explore` and read-only `verify` need no opt-in.
+`/build`, `/fix*`, and `/setup`. Read-only `explore`, `auditor`, and `verify` need no opt-in.
 Splitting implementation across children is implementation dispatch. The user may
 switch the session model by hand and have it execute an approved plan or brief.
 
-Implementation workers (`implement`, `ui`) are allowed only when:
+Implementation workers (`implement`, `ui`, `lead`) are allowed only when:
 
 - the user invokes `/use:worker` or `@worker` for the identified task (the
   [`worker` skill](../../worker/SKILL.md); no separate confirmation); or
@@ -126,13 +126,27 @@ test-first is requested or approved; `diagnosing-bugs` for nontrivial repairs.
 
 ### Workers
 
-With active authority, dispatch `implement` (or `ui` for UI work) using the
-[`agent-handoff`](../agent-handoff/SKILL.md) implementation template. No model
-override. Dispatch sequentially; for one worker per Todo, validate prior proof and diff
-before the next, with T1 preparing approved isolation and later Todos reusing it.
-Never duplicate running or completed work. Workers do not dispatch reviews, delegate,
-or repair review findings on their own; further dispatch stays with the parent.
-Denied dispatch is a blocker, not a reason to switch mode silently.
+With active authority, route multi-Todo plans (2+ Todos) or mixed `implement`/`ui`
+plans to `lead` using the [`agent-handoff`](../agent-handoff/SKILL.md) lead
+template, and dispatch single-Todo plans directly to `implement` (or `ui` for UI
+work) using the implementation template. No model override.
+
+Direct `implement`/`ui` dispatch runs sequentially by default; for one worker per
+Todo, validate prior proof and diff before the next, with T1 preparing approved
+isolation and later Todos reusing it. At depth 1, `implement`/`ui` may dispatch
+bounded read-only `explore` lookups (no secrets) and still do not dispatch edits,
+reviews, or repairs.
+
+`lead` (depth 1) has no `edit` tool; it orchestrates depth-2 `explore`,
+`implement`, `ui`, and independent `verify` strictly within approved scope
+(sequentially by default; concurrent `implement`/`ui` only for strictly disjoint
+file scopes with no shared build or state contention), runs at most 2 bounded
+in-scope fix-and-reverify cycles on `verify` findings, and returns one consolidated
+acceptance packet. `lead` never edits files directly (including via shell),
+approves scope changes, asks the user, commits, or pushes.
+
+Never duplicate running or completed work. Denied dispatch is a blocker, not a
+reason to switch mode silently.
 
 The brief carries approval text, revision, assigned Todos (snapshot, stable IDs,
 plan order), the approved plan, boundaries, isolation/base, preservation, acceptance,
