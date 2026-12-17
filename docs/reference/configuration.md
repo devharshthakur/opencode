@@ -180,15 +180,20 @@ Notable shipped settings:
 | :--- | :--- | :--- |
 | `theme` | `system`, dark | Follows the terminal theme in dark mode. |
 | `session.sidebar` | `hide` | Hides the session sidebar. |
+| `session.submit_scroll` | `keep` | Keeps your scroll position when you send a prompt. |
 | `session.permissions` | `prompt` | Prompts for approval on `ask` permission rules. |
 | `session.verbosity` | `low` | Summarizes each run of tools and thoughts in the transcript. |
 | `session.thinking` | `hide` | Hides model reasoning. |
 | `session.tps` | `true` | Shows output tokens per second. |
+| `diffs.source` | `working` | Defaults `/diff` to staged, unstaged, and untracked local changes. |
 | `diffs.view` | `unified` | Shows diffs in one column. |
 | `diffs.single` | `true` | Shows one file's changes at a time. |
 | `prompt.paste` | `full` | Shows pasted text in full instead of a placeholder. |
+| `prompt.hints` | `false` | Hides shortcut hints below the composer. |
 | `tabs.mode` | `off` | Hides the session tab strip. |
-| `attention` | on, volume 0.7 | Notifications and sounds when a session needs you. |
+| `attention` | on, volume 0.8 | Notifications and sounds when a session needs you. |
+| `highlights` | `false` | Stops auto-opening release highlights after updates. |
+| `experimental` | `session-find`, `compaction_fold` | Enables `/find` (`<leader>f`) message search and one-line foldable compaction summaries. |
 | `terminal.copy` | `select` | Copies text as soon as you select it. |
 | `leader.timeout` | `2750` | Milliseconds to wait after the leader key. |
 

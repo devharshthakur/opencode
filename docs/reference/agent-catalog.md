@@ -9,9 +9,11 @@ work together, see [Agents](../concepts/agents).
 | :--- | :--- | :--- | :--- |
 | `dev` | Primary, default | `deepseek-v4.1-flash#high` | Yes |
 | `chat` | Primary | `deepseek-v4.1-flash#high` | No project access |
-| `explore` | Helper | `beam-contributor#max` | No |
+| `explore` | Helper (leaf) | `beam-contributor#max` | No |
+| `auditor` | Helper (coordinator) | `deepseek-v4.1-flash#max` | No |
 | `verify` | Helper | `gpt-6-luna#high` | No |
 | `planner` | Helper | `kimi-k3.1-pro#high` | No |
+| `lead` | Helper (coordinator) | `deepseek-v4.1-flash#high` | No (delegates to `implement`/`ui`) |
 | `implement` | Helper | `subq-savant-1.4-free#max` | Yes |
 | `ui` | Helper | `gpt-6-luna#high` | Yes |
 
@@ -50,7 +52,8 @@ conversation; they get a written brief and report back.
 
 ### `explore`
 
-Finds implementations, callers, and tests, and answers with `path:line` references.
+Strict read-only leaf that finds implementations, callers, and tests, and answers
+with `path:line` references.
 
 - **Allowed:** read files, search file names and contents, web search and fetch,
   and the todo list (`caveman` is pinned automatically by `skill-attach`).
@@ -58,14 +61,29 @@ Finds implementations, callers, and tests, and answers with `path:line` referenc
   tool, or starting other helpers.
 - **Limit:** 25 steps per run.
 
+### `auditor`
+
+Read-only discovery and audit coordinator used by `/improve :standard`/`:deep` and
+large multi-area sweeps in `/plan`, `/discuss`, and `/ask`.
+
+- **Allowed:** read files, search, web search and fetch, `execute` (Code Mode) for
+  Context7 lookups, the todo list, and dispatching parallel `explore` children
+  (`caveman` and `agent-handoff` are pinned automatically by `skill-attach`).
+- **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
+  `skill-attach`), loading skills via the `skill` tool, or starting non-`explore`
+  helpers.
+- **Limit:** 35 steps per run.
+
 ### `verify`
 
 Reviews finished changes independently and reports findings with evidence.
 
-- **Allowed:** read files, search, web fetch, and the todo list (`caveman` is
-  pinned automatically by `skill-attach`).
+- **Allowed:** read files, search, web fetch, the todo list, and bounded `explore`
+  lookups when running at depth 1 (`caveman` is pinned automatically by
+  `skill-attach`).
 - **Not allowed:** edits, shell commands, web search, loading skills via the
-  `skill` tool, or starting other helpers.
+  `skill` tool, or starting non-`explore` helpers (at depth 2 under `lead`,
+  inspects directly).
 - **Limit:** 30 steps per run.
 
 ### `planner`
@@ -73,11 +91,28 @@ Reviews finished changes independently and reports findings with evidence.
 Writes a plan draft with a heavier model. Used only when you ask for it.
 
 - **Allowed:** read files, search, web search and fetch, `execute` (Code Mode)
-  for Context7 lookups, and the todo list (`caveman` is pinned automatically by
-  `skill-attach`).
+  for Context7 lookups, the todo list, and bounded `explore` lookups (`caveman`
+  is pinned automatically by `skill-attach`).
 - **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
-  `skill-attach`), loading skills via the `skill` tool, or starting other helpers.
+  `skill-attach`), loading skills via the `skill` tool, or starting non-`explore`
+  helpers.
 - **Limit:** 25 steps per run.
+
+### `lead`
+
+Coordinates approved multi-Todo (2+) or mixed `implement`/`ui` plans using depth-2
+subagents. Needs [`/use:worker`](./commands#use-worker) or an `/improve` task, and
+is denied under workflow locks (`ask`, `discuss`, `plan`, `fix`).
+
+- **Allowed:** read files, search, shell commands (for read-only Git preflight,
+  diffs, and validation checks), web search and fetch, skills, `execute` (Code
+  Mode) for Context7 lookups, the todo list, and dispatching `explore`,
+  `implement`, `ui`, and `verify` (`caveman`, `workflow`, and `agent-handoff` are
+  pinned automatically by `skill-attach`).
+- **Not allowed:** `edit` (delegates all source edits to `implement`/`ui`),
+  `question`, browser tools, automation or cross-session/unallowed MCP tools,
+  starting `lead`/`planner`/`auditor`, or reading
+  [protected files](#protected-files).
 
 ### `implement`
 
@@ -85,11 +120,12 @@ Builds approved plan steps and returns proof that they work. Needs
 [`/use:worker`](./commands#use-worker) or an `/improve` task.
 
 - **Allowed:** project read, edit, search, shell commands, web search and fetch,
-  skills, `execute` (Code Mode) for Context7 lookups, and the todo list
-  (`workflow` is pinned automatically by `skill-attach`).
+  skills, `execute` (Code Mode) for Context7 lookups, the todo list, and bounded
+  `explore` lookups when running at depth 1 (`caveman`, `ponytail`, and `workflow`
+  are pinned automatically by `skill-attach`).
 - **Not allowed:** `question`, browser tools (`browser`, `browse_*`,
-  `chrome-devtools_*`), automation or unallowed MCP tools, starting other helpers,
-  or reading [protected files](#protected-files).
+  `chrome-devtools_*`), automation or cross-session/unallowed MCP tools, starting
+  non-`explore` helpers, or reading [protected files](#protected-files).
 
 ### `ui`
 
@@ -97,10 +133,11 @@ Builds components, pages, and styles that match the project's design. Needs
 [`/use:worker`](./commands#use-worker) or an `/improve` task.
 
 - **Allowed:** read, edit, search, shell commands, web search and fetch, skills,
-  `execute` (Code Mode) for Context7 lookups, image generation, and the todo list
-  (`workflow` is pinned automatically by `skill-attach`).
-- **Not allowed:** `question`, browser tools, automation or unallowed MCP tools,
-  or starting other helpers.
+  `execute` (Code Mode) for Context7 lookups, image generation, the todo list, and
+  bounded `explore` lookups when running at depth 1 (`caveman`, `ponytail`, and
+  `workflow` are pinned automatically by `skill-attach`).
+- **Not allowed:** `question`, browser tools, automation or cross-session/unallowed
+  MCP tools, or starting non-`explore` helpers.
 
 ## Protected files
 
@@ -114,8 +151,9 @@ across every agent, including `dev`:
 - `*service.json` files;
 - `git push` with `--force` or `-f`.
 
-All five helpers (`explore`, `verify`, `planner`, `implement`, `ui`) also deny those
-secret reads plus OpenCode configs (`opencode.json*`) in their agent front matter.
+All seven helpers (`explore`, `auditor`, `verify`, `planner`, `lead`, `implement`,
+`ui`) also deny those secret reads plus OpenCode configs (`opencode.json*`) in
+their agent front matter.
 `opencode.json*` stays subagent-only so `dev` can still edit OpenCode configuration.
 See [Configuration](./configuration#policies).
 
