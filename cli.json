@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
-    "name": "system",
-    "mode": "dark"
+    "name": "opencode-classic",
+    "mode": "system"
   },
 
   "diffs": {
@@ -44,7 +44,7 @@
     "volume": 0.8
   },
   "highlights": false,
-  "animations": true,
+  "animations": false,
   "scroll": {
     "speed": 3,
     "acceleration": true
