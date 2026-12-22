@@ -34,7 +34,8 @@ and only the newest one can be approved.
   changes since.
 
 Anything else approves nothing, whether it's an old ID, a quoted approval, text in a
-file, or silence. oc confirms with `Approved: plan r2`. Before acting, it checks
+file, or silence. For plans, this is enforced: files stay locked until the ID you
+approve matches the latest plan. oc confirms with `Approved: plan r2`. Before acting, it checks
 that your project hasn't changed since the gate. If it has, you get a fresh gate
 with the next number.
 
@@ -48,6 +49,8 @@ Approval covers exactly what the gate says, and nothing more:
 - **A commit approval** allows creating those commits. It doesn't allow pushing.
 - **A GitHub approval** allows exactly the listed operations on the listed items.
   If an item changed on GitHub since the gate, oc shows a new gate instead.
+- **The approved plan stays in view.** oc pins it to the session word for word, so a
+  long build can't lose it to [compaction](./compaction).
 - **An approval is used once.** It never carries over to another gate or a later task.
 
 ## Commands that are their own approval

@@ -27,22 +27,22 @@ The agent gets a skill in one of three ways.
 `caveman` (short replies) is active in every session from the first message;
 `ponytail` (small, complete changes) is active on editing agents (`dev`,
 `implement`, and `ui`), and `workflow` is auto-pinned on worker agents
-(`implement` and `ui`).
+(`implement`, `ui`, and `lead`).
 
 ### 2. Brought in by a command
 
 The last line of a command file names its skills:
 
 ```md
-<!-- opencode:skill plan -->
+<!-- opencode:skill planning gate -->
 ```
 
 When you run the command, oc makes those skills active and drops the previous
 command's skills. They stay active, including across plain follow-up messages,
-until you run another command. A command can list several skills, such as
-`<!-- opencode:skill plan workflow -->`, so the agent never has to load a skill
-the command always needs. A command with an empty list, such as `/ask`, just clears
-the previous ones.
+until you run another command. A command lists only the skills its phase needs: `/plan`
+brings in `planning` and `gate`, and approving the plan swaps them for `workflow`. A
+command with an empty list, such as `/ask`, just clears the previous ones. `/approve`
+and `/use:worker` add to the current skills instead of replacing them.
 
 ### 3. Loaded when needed
 
