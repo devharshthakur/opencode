@@ -78,7 +78,7 @@ covering its writes; irreversible operations still get one gate each.
 
 ### GitHub gate
 
-Follow the workflow [Approval gate](../shared/workflow/SKILL.md#approval-gate) with
+Follow the [`gate` skill](../shared/gate/SKILL.md) with
 kind `github` and IDs `g<N>`. Before the gate block, list each operation with exact
 `host/owner/repo#N` (or branch, tag, release, run ID), current state, the change,
 the exact content to post, and the `gh` command form. For bulk writes, list every
@@ -116,9 +116,8 @@ denials; never broaden permissions or switch to another account.
 
 Lead with the result. For writes: each operation, verified state, and URL. For
 reads: a compact table or list. Report blockers with the exact state observed.
-Follow the workflow [Report](../shared/workflow/SKILL.md#report) when local files or
-resources changed, except on successful PR delivery, which replies with only the
-verified PR URL. Never suggest follow-up GitHub writes the user did not request.
+Name local files or resources that changed. A successful PR delivery replies with only
+the verified PR URL. Never suggest follow-up GitHub writes the user did not request.
 
 **Done when** every requested operation is verified on GitHub or blocked with
 remote and local state preserved, and any temp body files are deleted.

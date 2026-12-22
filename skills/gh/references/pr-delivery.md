@@ -24,8 +24,8 @@ chat result, and the [target rules](targets.md) for resolution.
      `gh_head_arg`, `existing_pr`, repositories, branches). Do not re-derive them.
 3. Prepare the gate content: delivery scope is all uncommitted changes plus
    every commit ahead of `<remote>/<base>`. For uncommitted changes, load
-   `commit` with the exact scope and `Confirmation policy: not-required`, and
-   show its commit table without its gate block. For `head_action: create-branch`,
+   `commit` with the exact scope and propose the series with `--no-gate` for its
+   commit table. For `head_action: create-branch`,
    name an unused `feat/<slug>` or `fix/<slug>`. Draft the title (Conventional
    Commit `<type>[scope][!]: <description>`, normally at most 72 characters) and
    the body from the [PR body template](templates.md#pr-body) unless repository
@@ -35,8 +35,8 @@ chat result, and the [target rules](targets.md) for resolution.
    repositories and branches, branch action, draft state, title, body, and type
    label.
 4. After approval and re-verification: create the branch if needed (preserve
-   uncommitted work in place; no stash, reset, or clean), let `commit` create
-   the commits, and rerun the resolver with the same arguments. It must report
+   uncommitted work in place; no stash, reset, or clean), let `commit` apply
+   the proposed series, and rerun the resolver with the same arguments. It must report
    `result: ready`, `head_action: reuse`, and the final `existing_pr`; review
    the complete outgoing diff against the base ref yourself. Secrets, an empty
    diff, or commits that differ from the gate stop delivery.
