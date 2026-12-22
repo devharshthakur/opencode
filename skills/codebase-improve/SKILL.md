@@ -14,9 +14,8 @@ This skill is standalone; it does not load an external audit skill.
 
 ## Scope and authority
 
-Audit and plan under `plan`'s shell boundary: before shell discovery, ensure `plan`
-is loaded (pinned as `skill.plan` by `/improve`; otherwise load it with the skill
-tool) and follow its planning boundary.
+Audit and plan within [planning](../shared/planning/SKILL.md#before-approval)'s "Before
+approval" limits.
 No repository writes, Git mutations, installs, implementation dispatch, or external
 mutations before explicit implementation approval. Inspect unfamiliar commands for
 side effects; check-mode names do not prove a command is read-only. Follow `workflow`
@@ -148,27 +147,23 @@ files, implementation, or publication. If there are no supported findings, say s
 
 ## 4. Plan selected work, then wait for approval
 
-After selection, ensure `plan` is loaded (pinned `skill.plan`, else the skill tool) and use its full
-required plan format, revisioning,
-`workflow` Resources, and the [plan gate](../shared/workflow/SKILL.md#plan-gates).
+After selection, use the full plan format and revisioning from
+[planning](../shared/planning/SKILL.md#approval-plan) and its
+[plan gate](../shared/gate/SKILL.md#plan-gates).
 Carry selected IDs, evidence/excerpts, scope, dependencies, checks and expected
 results, uncertainties, and STOP conditions into a self-contained plan. Reuse
 verified evidence; refresh it only for drift or a specific unresolved question.
 
 Default execution intent: current checkout, current local HEAD, local uncommitted
-delivery. The `workflow` skill's Approval gate governs
-final-plan approval and execution. `/improve` tasks retain default worker authority
-([`workflow` Authority](../shared/workflow/SKILL.md#authority)), including nested plan/fix workflows.
-Route approved multi-Todo (2+) or mixed `implement`/`ui` plans through `lead` (or
-single-Todo plans directly through `implement`/`ui`) without model overrides, or
-execute directly if explicitly requested. Additional in-scope workers need no
-worker-use prompt.
+delivery. `/improve` tasks retain default worker authority, including nested plan/fix
+workflows: load `worker` after approval and follow its
+[Dispatch](../worker/SKILL.md#dispatch) rules, or execute directly if explicitly requested.
 Other isolation requires a revised approved plan, not an inference from audit options.
 
 ## Dependencies
 
-- `plan`: after finding selection, before preparing the implementation plan;
-  its planning shell boundary also governs discovery as linked above.
+- `planning` and `gate`: the discovery boundary, and the plan for selected findings.
+- `worker`: after plan approval, before dispatching workers.
 - `opencode`: when auditing or planning OpenCode behavior, before relying on V2 APIs/configuration.
 - `writing-for-agents`: when designing changes to instructions, commands, or skills.
 - [`workflow` Execute](../shared/workflow/SKILL.md#execute): after approval of a specific plan revision,
