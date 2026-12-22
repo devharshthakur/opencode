@@ -38,6 +38,8 @@ list. To make it the default, check that `opencode.jsonc` has
   longer works; use the new ID, such as `approve r2`.
 - `/approve` without an ID works only when exactly one gate is pending.
 - `approve r1 :brief` works only on plan gates.
+- If the plan was summarized away before you approved it, ask oc to show the plan again.
+  Files stay locked until an approval matches a plan in the conversation.
 
 oc says which gate is pending when an approval doesn't match. See
 [Approval gates](../concepts/approval-gates).

@@ -118,7 +118,7 @@ $ARGUMENTS
 ```
 
 `$ARGUMENTS` is replaced with whatever you type after the command. The trailing
-comment lists the skills the command needs, such as `<!-- opencode:skill plan -->`;
+comment lists the skills the command needs, such as `<!-- opencode:skill planning gate -->`;
 leave it empty for none. You can also append
 `<!-- opencode:lock ask|discuss|plan|fix|keep -->` to enforce a workflow lock. See
 [Commands and skills](/concepts/commands-and-skills) and

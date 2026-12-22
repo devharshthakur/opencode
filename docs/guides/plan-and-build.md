@@ -58,7 +58,8 @@ the old one can no longer be approved.
 
 To approve, reply `approve r1`, or run `/approve` when exactly one plan is waiting.
 oc confirms `Approved: plan r1`, checks that your project hasn't changed since
-planning, and starts building.
+planning, and starts building. In a long session it first
+[compacts the conversation](/concepts/compaction); the plan itself is kept word for word.
 
 ## 5. Watch it build
 
@@ -99,8 +100,8 @@ turn, honoring the plan's `Execution:` isolation mode (or `:branch` / `:worktree
 you pass one).
 
 To hand off inside the same session instead, reply `approve r1 :brief` to approve
-the plan and write a short, self-contained brief. You can then compact the session,
-switch to a different model, and ask it to execute the brief.
+the plan and write a short, self-contained brief. Paste it into `/build` in a new
+session.
 
 ### Let helpers build it
 
