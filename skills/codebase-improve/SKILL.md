@@ -88,17 +88,25 @@ Record missing or unsafe checks without inventing a green baseline.
 
 Read the [audit checklist](references/audit-checklist.md). Before substantial
 delegation, read [agent-handoff](../shared/agent-handoff/SKILL.md)
-and use its brief, packet, verification routing, and stopping rules. Each child
-gets a self-contained question, distinct scope/exclusions, relevant known facts,
-decided tradeoffs, checklist sections, report budget, and read-only/secret rules.
-Exploration uses the configured `explore` agent without model overrides. Children
-do not execute shell, edit, install, or delegate; parent performs permitted checks.
+and use its brief, packet, verification routing, and stopping rules.
+
+- For `:quick`, run directly in `dev` with 0–1 `explore` child (no model override).
+- For `:standard` and `:deep`, dispatch `auditor` using the
+  [auditor brief](../shared/agent-handoff/templates/auditor.md) with the recon
+  inventory, scope/exclusions, focus categories, checklist path, and depth budget.
+  `auditor` fans out concurrent depth-2 `explore` children with distinct scopes,
+  vets counterevidence and official docs, and returns one prioritized packet.
+
+Each child gets a self-contained question, distinct scope/exclusions, relevant
+known facts, decided tradeoffs, checklist sections, report budget, and
+read-only/secret rules. Discovery children do not execute shell, edit, install,
+or spawn non-`explore` roles; parent performs permitted checks.
 
 | Depth | Coverage | Discovery budget |
 | --- | --- | --- |
-| quick | Highest-value hotspots in selected scope | 0–1 child; top roughly 6 supported findings |
-| standard | Critical flows and key packages | At most 4 concurrent children, clustered by distinct questions |
-| deep | Broader package-by-package coverage | At most 8 concurrent children; explicit limits, not a promise of exhaustiveness |
+| quick | Highest-value hotspots in selected scope | Direct in `dev`: 0–1 `explore` child; top roughly 6 supported findings |
+| standard | Critical flows and key packages | `auditor` -> at most 4 concurrent depth-2 `explore` children, clustered by distinct questions |
+| deep | Broader package-by-package coverage | `auditor` -> at most 8 concurrent depth-2 `explore` children; explicit limits, not a promise of exhaustiveness |
 
 Depth expands relevant coverage, not duplicate category-wide source sweeps.
 Launch independent discovery concurrently using supported tools; sequential
@@ -151,8 +159,10 @@ Default execution intent: current checkout, current local HEAD, local uncommitte
 delivery. The `workflow` skill's Approval gate governs
 final-plan approval and execution. `/improve` tasks retain default worker authority
 ([`workflow` Authority](../shared/workflow/SKILL.md#authority)), including nested plan/fix workflows.
-Use the configured `implement` worker without a model override, or execute directly
-if explicitly requested. Additional in-scope workers need no worker-use prompt.
+Route approved multi-Todo (2+) or mixed `implement`/`ui` plans through `lead` (or
+single-Todo plans directly through `implement`/`ui`) without model overrides, or
+execute directly if explicitly requested. Additional in-scope workers need no
+worker-use prompt.
 Other isolation requires a revised approved plan, not an inference from audit options.
 
 ## Dependencies

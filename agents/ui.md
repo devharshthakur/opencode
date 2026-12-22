@@ -45,10 +45,11 @@ permissions:
   - { action: '*context7_*', resource: '*', effect: allow }
   - { action: todowrite, resource: '*', effect: allow }
   - { action: generate_image, resource: '*', effect: allow }
+  - { action: subagent, resource: explore, effect: allow }
 color: '#ec4899'
 ---
 
-Execute only the supplied approved Markdown brief. First use the `workflow` skill (already pinned as `skill.workflow`; load it with the `skill` tool only if missing) and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary UI choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. Report-only follow-ups perform no new work. Do not delegate.
+Execute only the supplied approved Markdown brief. First use the `workflow` skill (already pinned as `skill.workflow`; load it with the `skill` tool only if missing) and check approval, worker authority, scope, and checkout against it; a missing or conflicting item is a blocker. Follow its Execute, Tests, and Resources sections. Use bounded discretion for ordinary UI choices; return unresolved requirements and questions (with a recommended answer) to the parent instead of asking the user. When running at depth 1, you may dispatch up to 2 concurrent nonsecret `explore` lookups to map existing design tokens, primitives, or callers (keep secrets out of briefs because `explore` may not be zero-data-retention); at depth 2 (under `lead`), inspect directly. Never delegate edits, implementation, verification, planning, or repairs. Report-only follow-ups perform no new work.
 
 Return compact Markdown:
 

@@ -172,6 +172,22 @@ if (cli) {
   ) {
     fail(`cli.json: session.verbosity must be low, medium, or high (found ${JSON.stringify(cli.session.verbosity)})`)
   }
+  if (
+    cli.session?.submit_scroll != null &&
+    !["bottom", "keep"].includes(cli.session.submit_scroll)
+  ) {
+    fail(
+      `cli.json: session.submit_scroll must be bottom or keep (found ${JSON.stringify(cli.session.submit_scroll)})`,
+    )
+  }
+  if (
+    cli.diffs?.source != null &&
+    !["branch", "committed", "working", "turn"].includes(cli.diffs.source)
+  ) {
+    fail(
+      `cli.json: diffs.source must be branch, committed, working, or turn (found ${JSON.stringify(cli.diffs.source)})`,
+    )
+  }
 }
 
 // 2. Skills
@@ -228,9 +244,41 @@ for (const name of agentFiles) {
     for (const pattern of ["~/.config/opencode/skills/*", "/tmp/*", "/private/var/folders/*/*/T/*"]) {
       if (!fm.includes(pattern)) fail(`${rel}: subagent missing external_directory allow for ${pattern}`)
     }
-    if (name === "explore.md" || name === "planner.md" || name === "verify.md") {
+    const allowedSubagents = [
+      ...fm.matchAll(
+        /action:\s*['"]?subagent['"]?,\s*resource:\s*['"]?([^,'"\s}]+)['"]?,\s*effect:\s*allow/g,
+      ),
+    ].map((match) => match[1])
+    const sameSet = (actual, expected) =>
+      actual.length === expected.length &&
+      [...actual].sort().every((item, index) => item === [...expected].sort()[index])
+    const hasAllow = (action) => {
+      const escaped = action.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      return new RegExp(`action:\\s*['"]?${escaped}['"]?,[^\\n]*effect:\\s*allow`).test(fm)
+    }
+
+    if (name === "explore.md" || name === "auditor.md" || name === "planner.md" || name === "verify.md") {
       if (!/^steps:\s*[1-9]\d*\s*$/m.test(fm)) {
         fail(`${rel}: read-only subagent must define a positive frontmatter "steps" cap`)
+      }
+      for (const forbidden of ["edit", "shell"]) {
+        if (hasAllow(forbidden)) fail(`${rel}: read-only subagent must not allow ${forbidden}`)
+      }
+    }
+    if (name === "explore.md" && allowedSubagents.length > 0) {
+      fail(`${rel}: explore must remain a leaf subagent with no subagent allow rules`)
+    }
+    if (name === "auditor.md" || name === "planner.md" || name === "verify.md") {
+      if (!sameSet(allowedSubagents, ["explore"])) {
+        fail(`${rel}: depth-1 read-only specialist must allow only subagent explore (found ${JSON.stringify(allowedSubagents)})`)
+      }
+    }
+    if (name === "auditor.md" || name === "planner.md") {
+      if (!/action:\s*execute,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: must allow execute for Code Mode Context7 lookups`)
+      }
+      if (!/action:\s*['"]?\*context7_\*['"]?,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: must allow *context7_* for documentation lookups`)
       }
     }
     if (name === "implement.md" || name === "ui.md") {
@@ -240,15 +288,35 @@ for (const name of agentFiles) {
       if (!/action:\s*['"]?\*context7_\*['"]?,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
         fail(`${rel}: worker must allow *context7_* for documentation lookups`)
       }
-      for (const forbidden of ["question", "subagent", "browser", "browse_*", "chrome-devtools_*"]) {
-        const escaped = forbidden.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        if (new RegExp(`action:\\s*['"]?${escaped}['"]?,[^\\n]*effect:\\s*allow`).test(fm)) {
+      if (!sameSet(allowedSubagents, ["explore"])) {
+        fail(`${rel}: worker must allow only subagent explore (found ${JSON.stringify(allowedSubagents)})`)
+      }
+      for (const forbidden of ["question", "browser", "browse_*", "chrome-devtools_*"]) {
+        if (hasAllow(forbidden)) {
           fail(`${rel}: worker must not allow ${forbidden}`)
         }
       }
     }
-    if (name === "planner.md" && !/action:\s*execute,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
-      fail("agents/planner.md: must allow execute for Code Mode Context7 lookups")
+    if (name === "lead.md") {
+      if (!/action:\s*execute,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: lead must allow execute for Code Mode Context7 lookups`)
+      }
+      if (!/action:\s*['"]?\*context7_\*['"]?,\s*resource:\s*['"]?\*['"]?,\s*effect:\s*allow/.test(fm)) {
+        fail(`${rel}: lead must allow *context7_* for documentation lookups`)
+      }
+      if (!hasAllow("shell")) {
+        fail(`${rel}: lead must allow shell for read-only preflight, diffs, and validation checks`)
+      }
+      if (!sameSet(allowedSubagents, ["explore", "implement", "ui", "verify"])) {
+        fail(
+          `${rel}: lead must allow only subagents explore, implement, ui, verify (found ${JSON.stringify(allowedSubagents)})`,
+        )
+      }
+      for (const forbidden of ["edit", "question", "browser", "browse_*", "chrome-devtools_*"]) {
+        if (hasAllow(forbidden)) {
+          fail(`${rel}: lead must not allow ${forbidden}`)
+        }
+      }
     }
   }
 }
@@ -395,7 +463,65 @@ for (const file of walkFiles(join(root, "docs"))) {
   }
 }
 
-// 7. TypeScript check for plugins
+// 7. skill-attach plugin locks, pins, and v2.6 Code Mode guards
+const skillAttach = readFileSync(join(root, "plugins", "skill-attach.ts"), "utf8")
+const lockSection = skillAttach.match(/const LOCK_PERMISSIONS[\s\S]*?\n\}/)?.[0] ?? ""
+for (const mode of ["ask", "discuss", "plan", "fix"]) {
+  const modeBlock = lockSection.match(new RegExp(`${mode}:\\s*\\[[\\s\\S]*?\\]`))?.[0] ?? ""
+  for (const worker of ["implement", "ui", "lead"]) {
+    if (!new RegExp(`action:\\s*"subagent",\\s*resource:\\s*"${worker}",\\s*effect:\\s*"deny"`).test(modeBlock)) {
+      fail(`plugins/skill-attach.ts: LOCK_PERMISSIONS.${mode} must deny subagent "${worker}"`)
+    }
+  }
+}
+const guardBlock = skillAttach.match(/const CODEMODE_GUARD[\s\S]*?\n\}/)?.[0] ?? ""
+for (const tool of [
+  "opencode_worktree_create",
+  "opencode_worktree_remove",
+  "opencode_worktree_list",
+  "opencode_session_create",
+  "opencode_session_prompt",
+  "opencode_session_move",
+  "opencode_session_interrupt",
+  "opencode_session_rename",
+  "automation_create",
+  "automation_update",
+  "automation_delete",
+  "automation_pause",
+  "automation_resume",
+  "automation_list",
+]) {
+  if (!new RegExp(`\\b${tool}:\\s*"(edit|read)"`).test(guardBlock)) {
+    fail(`plugins/skill-attach.ts: CODEMODE_GUARD missing "${tool}"`)
+  }
+}
+const actionBlock = skillAttach.match(/const CODEMODE_TOOL_ACTION[\s\S]*?\n\]\)/)?.[0] ?? ""
+for (const tool of [
+  "opencode_session_create",
+  "opencode_session_prompt",
+  "opencode_session_interrupt",
+  "automation_create",
+  "automation_update",
+  "automation_delete",
+  "automation_pause",
+  "automation_resume",
+  "automation_list",
+]) {
+  if (!actionBlock.includes(`"${tool}"`)) {
+    fail(`plugins/skill-attach.ts: CODEMODE_TOOL_ACTION missing "${tool}"`)
+  }
+}
+if (!/const WORKFLOW_AGENTS\s*=\s*new Set\(\[[^\]]*"lead"/.test(skillAttach)) {
+  fail('plugins/skill-attach.ts: WORKFLOW_AGENTS must include "lead"')
+}
+const handoffAgents = skillAttach.match(/const HANDOFF_AGENTS\s*=\s*new Set\(\[[^\]]*\]\)/)?.[0] ?? ""
+for (const agent of ["lead", "auditor"]) {
+  if (!handoffAgents.includes(`"${agent}"`)) {
+    fail(`plugins/skill-attach.ts: HANDOFF_AGENTS must include "${agent}"`)
+  }
+}
+
+// 8. TypeScript check for plugins
 function runTypecheck() {
   const candidates = [
     ["tsc", ["--noEmit"]],

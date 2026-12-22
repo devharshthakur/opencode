@@ -56,6 +56,7 @@ Some commands skip the gate, because typing the command is the decision:
 
 | Command | Running it allows |
 | :--- | :--- |
+| `/build` | Executing a pasted or attached plan locally (honoring its declared isolation or `:branch` / `:worktree`) |
 | `/quick`, `/fix:quick` | A direct, scoped change in your checkout |
 | `/commit:auto` | Creating local commits |
 | `/gh` | Reads, and a single additive GitHub write you asked for, after a preview |

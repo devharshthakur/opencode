@@ -1,11 +1,12 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
-    "name": "system",
-    "mode": "dark"
+    "name": "opencode-classic",
+    "mode": "system"
   },
 
   "diffs": {
+    "source": "working",
     "wrap": "none",
     "tree": true,
     "view": "unified",
@@ -15,6 +16,7 @@
   "session": {
     "sidebar": "hide",
     "scrollbar": false,
+    "submit_scroll": "keep",
     "thinking": "hide",
     "grouping": "auto",
     "image_preview": true,
@@ -27,7 +29,8 @@
   "prompt": {
     "paste": "full",
     "editor": true,
-    "image_preview": true
+    "image_preview": true,
+    "hints": false
   },
   "tabs": {
     "mode": "off",
@@ -38,15 +41,20 @@
   "attention": {
     "notifications": true,
     "sound": true,
-    "volume": 0.7
+    "volume": 0.8
   },
-  "animations": true,
+  "highlights": false,
+  "animations": false,
   "scroll": {
     "speed": 3,
     "acceleration": true
   },
   "debug": {
     "devtools": false
+  },
+  "experimental": {
+    "session-find": true,
+    "compaction_fold": true
   },
   "terminal": {
     "copy": "select",

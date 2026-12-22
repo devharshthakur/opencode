@@ -38,7 +38,7 @@ Used by the command skills. All four are hidden.
 
 | Skill | What it does |
 | :--- | :--- |
-| `workflow` | Brought in by `/approve`, auto-pinned on `implement`/`ui` workers, and used by command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
+| `workflow` | Brought in by `/approve`, `/build`, auto-pinned on `implement`/`ui` workers, and used by command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
 | `planning` | Shared discovery boundaries, clarification rounds, and approval-ready plan format, pinned by `/plan`, `/setup`, and `/improve`. |
 | `agent-handoff` | How `dev` writes briefs for helpers and checks what they send back. |
 | `git-isolation` | Creates the approved branch or worktree before any edit. Never commits or pushes. |

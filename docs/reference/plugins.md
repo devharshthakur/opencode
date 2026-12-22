@@ -15,8 +15,8 @@ A pinned skill is stored in the session's instructions, under the key
 `skill.<id>`, rather than in the conversation. The plugin:
 
 1. pins `caveman` on every session by default, `ponytail` on editing agents
-   (`dev`, `implement`, `ui`), and `workflow` on worker agents (`implement`,
-   `ui`);
+   (`dev`, `implement`, `ui`), `workflow` on worker agents (`implement`, `ui`,
+   `lead`), and `agent-handoff` on coordinator agents (`lead`, `auditor`);
 2. reads trailing `<!-- opencode:skill ... -->` markers on a command and pins those
    skills, replacing the previous command's skills;
 3. clears the previous command's skills when the marker is empty;
@@ -70,15 +70,15 @@ session permissions (`ctx.session.update`), so child subagents never inherit ext
 
 | Marker | Commands | Enforcement |
 | :--- | :--- | :--- |
-| `ask` | `/ask` | Denies `edit`, `shell`, and `implement`/`ui` subagents |
-| `discuss` | `/discuss` | Denies `shell` and `implement`/`ui` subagents; `permission.hook("evaluate")` denies every `edit` outside `docs/design/<slug>.md` |
-| `plan` | `/plan`, `/improve`, `/setup`, `/create:skill` | Denies `edit` and `implement`/`ui` subagents until approval |
-| `fix` | `/fix` | Denies `implement`/`ui` subagents; `permission.hook("evaluate")` denies every `edit` inside the original checkout until approval |
+| `ask` | `/ask` | Denies `edit`, `shell`, and `implement`/`ui`/`lead` subagents |
+| `discuss` | `/discuss` | Denies `shell` and `implement`/`ui`/`lead` subagents; `permission.hook("evaluate")` denies every `edit` outside `docs/design/<slug>.md` |
+| `plan` | `/plan`, `/improve`, `/setup`, `/create:skill` | Denies `edit` and `implement`/`ui`/`lead` subagents until approval |
+| `fix` | `/fix` | Denies `implement`/`ui`/`lead` subagents; `permission.hook("evaluate")` denies every `edit` inside the original checkout until approval |
 | `keep` | `/use:worker` | Preserves the current workflow lock |
 | `approve` | `/approve` | Unlocks `plan` and `fix` unless `:brief` or a non-plan gate ID is passed |
 
 Plain `approve r<N>` (without `:brief`) also unlocks `plan` and `fix`, and commands
-with `<!-- opencode:skill ... -->` and no lock marker (such as `/quick` or
+with `<!-- opencode:skill ... -->` and no lock marker (such as `/build`, `/quick`, or
 `/fix:quick`) clear any active lock.
 
 ### Code Mode guards
@@ -86,16 +86,18 @@ with `<!-- opencode:skill ... -->` and no lock marker (such as `/quick` or
 A `tool.hook("execute.before")` hook calls `ctx.permission.assert` on built-in Code
 Mode tools that bypass normal file permissions:
 
-- `opencode_worktree_create`, `opencode_worktree_remove`, `opencode_session_move`,
-  `opencode_session_interrupt`, `opencode_session_rename`, and
-  `automation_create`/`delete`/`pause`/`resume` require `edit`;
+- `opencode_worktree_create`, `opencode_worktree_remove`, `opencode_session_create`,
+  `opencode_session_prompt`, `opencode_session_move`, `opencode_session_interrupt`,
+  `opencode_session_rename`, and
+  `automation_create`/`update`/`delete`/`pause`/`resume` require `edit`;
 - `opencode_worktree_list` and `automation_list` require `read`.
 
-This keeps read-only agents (`chat`, `planner`) and locked sessions from mutating
-worktrees, sessions, or automations through Code Mode. `automation_*` and
-`opencode_session_interrupt` are also asserted against their normalized tool
-action so allowlisted workers (`implement`, `ui`) cannot invoke them via `read`
-or `edit`.
+This keeps read-only agents (`chat`, `planner`, `auditor`) and locked sessions from
+mutating worktrees, sessions, or automations through Code Mode. `automation_*`,
+`opencode_session_create`, `opencode_session_prompt`, and
+`opencode_session_interrupt` are also asserted against their normalized tool action
+so allowlisted agents (`chat`, `planner`, `auditor`, `lead`, `implement`, `ui`)
+cannot invoke them via `read` or `edit`.
 
 ### Compaction note
 
@@ -111,7 +113,8 @@ The settings are constants at the top of `plugins/skill-attach.ts`:
 | Constant | Default | Meaning |
 | :--- | :--- | :--- |
 | `PONYTAIL_AGENTS` | `dev`, `implement`, `ui` | Agents that receive the pinned `ponytail` skill |
-| `WORKFLOW_AGENTS` | `implement`, `ui` | Worker agents that receive an auto-pinned `workflow` skill |
+| `WORKFLOW_AGENTS` | `implement`, `ui`, `lead` | Worker agents that receive an auto-pinned `workflow` skill |
+| `HANDOFF_AGENTS` | `lead`, `auditor` | Coordinator agents that receive an auto-pinned `agent-handoff` skill |
 | `LOCK_PERMISSIONS` | Per-mode deny rules | Session permissions applied for `ask`, `discuss`, `plan`, and `fix` |
 | `CODEMODE_GUARD` | `opencode_*`, `automation_*` | Code Mode tools checked via `ctx.permission.assert` (`CODEMODE_TOOL_ACTION` also checks normalized tool action) |
 

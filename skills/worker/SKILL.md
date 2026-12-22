@@ -23,10 +23,11 @@ current session and model.
    worker authority is already active, and request only `approve r<N>` through the gate prompt. Prepare the
    detailed worker brief for the [`agent-handoff` skill](../shared/agent-handoff/SKILL.md);
    the user sees only the concise plan.
-3. Once the exact plan is approved and ownership is reconciled, dispatch the
-   configured `implement` worker (or `ui` for UI work) with the approved handoff.
-   Dispatch sequentially, reconcile ownership before each, and add workers or
-   continuations as the task needs without another prompt.
+3. Once the exact plan is approved and ownership is reconciled, dispatch `lead`
+   for multi-Todo (2+) or mixed `implement`/`ui` plans, or dispatch `implement`
+   (or `ui` for UI work) directly for single-Todo plans, with the approved handoff.
+   Reconcile ownership before each dispatch, and add workers or continuations as
+   the task needs without another prompt.
 
 Plan approval, scope-change, isolation, delivery, and permission gates stay
 binding. Worker authority ends at task completion or cancellation; unrelated tasks

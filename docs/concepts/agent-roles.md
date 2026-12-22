@@ -1,8 +1,8 @@
 # Agents
 
 An agent is a role the model plays: a set of instructions plus a set of permissions.
-oc has two agents you talk to directly and five helpers that do focused jobs. This
-page explains how they fit together.
+oc has two agents you talk to directly and seven helpers organized in a two-level
+(depth-2) hierarchy. This page explains how they fit together.
 
 ## The two you talk to
 
@@ -20,30 +20,46 @@ Switch between them with <kbd>Shift</kbd>+<kbd>Tab</kbd>, or pick one from the a
 
 ## The helpers
 
-`dev` can hand a focused job to a helper (a *subagent*). The helper works in its own
-session with its own model and permissions, then reports back. Your session keeps
-the decisions: it checks the helper's evidence before accepting anything.
+`dev` can hand focused jobs to helpers (*subagents*), and depth-1 specialists and
+coordinators can fan out bounded depth-2 children (`explore` stays a strict leaf).
+Your session keeps the decisions: it checks returned evidence before accepting
+anything.
 
 ```mermaid
 flowchart TB
   You(["You"]) --> dev["dev"]
-  dev -- "search the code" --> explore["explore<br/>read-only"]
+  dev -- "quick search" --> explore["explore<br/>read-only leaf"]
+  dev -- "/improve & large sweeps" --> auditor["auditor<br/>read-only"]
   dev -- "review a change" --> verify["verify<br/>read-only"]
   dev -- "draft a plan (on request)" --> planner["planner<br/>read-only"]
-  dev -- "build approved steps<br/>(with /use:worker)" --> implement["implement"]
-  dev -- "build approved UI<br/>(with /use:worker)" --> ui["ui"]
+  dev -- "multi-step build<br/>(with /use:worker)" --> lead["lead<br/>coordinator, no edit"]
+  dev -- "single-step build<br/>(with /use:worker)" --> implement["implement"]
+  dev -- "single-step UI<br/>(with /use:worker)" --> ui["ui"]
+
+  auditor -- "parallel sweeps" --> explore
+  planner -- "bounded lookups" --> explore
+  verify -- "depth-1 lookups" --> explore
+  implement -- "depth-1 lookups" --> explore
+  ui -- "depth-1 lookups" --> explore
+  lead -- "depth-2 orchestration" --> explore
+  lead --> implement
+  lead --> ui
+  lead --> verify
 ```
 
 | Helper | Job |
 | :--- | :--- |
-| `explore` | Find where something is implemented, who calls it, and which tests cover it. Answers with file and line references. |
-| `verify` | Review finished changes against the plan, independently from whoever built them. |
-| `planner` | Write a plan draft with a heavier model. Used only when you ask for it. |
-| `implement` | Build approved plan steps and return proof that they work. |
-| `ui` | Build components, pages, and styles that match your existing design. |
+| `explore` | Strict leaf: finds implementations, callers, and tests with file and line references. |
+| `auditor` | Read-only coordinator: fans out parallel `explore` sweeps for `/improve :standard`/`:deep` and large discovery tasks, then vets evidence. |
+| `verify` | Reviews finished changes independently from whoever built them (can dispatch bounded `explore` lookups at depth 1). |
+| `planner` | Writes a plan draft with a heavier model on request (can dispatch bounded `explore` lookups). |
+| `lead` | Coordinates approved multi-step or mixed `implement`/`ui` plans at depth 2 without editing files directly. |
+| `implement` | Builds approved plan steps and returns proof that they work. |
+| `ui` | Builds components, pages, and styles that match your existing design. |
 
-The read-only helpers can't edit files or run commands. `implement` and `ui` can,
-but only after you opt in with `/use:worker`, or during an `/improve` task. See
+The read-only helpers (`explore`, `auditor`, `verify`, `planner`) can't edit files
+or run shell commands. `lead`, `implement`, and `ui` need your opt-in with
+`/use:worker`, or a task starting from `/improve`. See
 [Use workers](/guides/use-workers).
 
 ## Agents and models are separate

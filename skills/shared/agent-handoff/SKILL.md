@@ -1,6 +1,6 @@
 ---
 name: Agent handoff contract
-description: "Parent-side contract for explore, planner, verify, implement, and ui briefs, continuations, and result acceptance."
+description: "Parent-side contract for explore, auditor, planner, verify, lead, implement, and ui briefs, depth-2 rules, continuations, and result acceptance."
 metadata:
   opencode/autoinvoke: false
 ---
@@ -13,22 +13,40 @@ live in [`workflow`](../workflow/SKILL.md); this contract never grants them.
 
 ## When to delegate
 
-Delegate only when a child avoids substantial irrelevant reading in the parent;
-read a known small file directly. Give independent children distinct questions
-and scopes, launch them concurrently, and keep working or end the turn. Resume a
-known child for a targeted gap; use a fresh child for an independent check.
+Delegate only when a child avoids substantial irrelevant reading or context bloat
+in the parent; read a known small file directly. Give independent children distinct
+questions and scopes, launch them concurrently, and keep working or end the turn.
+Resume a known child for a targeted gap; use a fresh child for an independent check.
 Use the configured agent model: no override, no fallback.
 
-`explore` may run on a non-zero-data-retention or training-enabled model:
-keep secrets and sensitive content out of briefs.
+### Depth-2 hierarchy
+
+OpenCode's default `subagent_depth` is `2`: `dev` (depth 0) launches depth-1
+subagents, which may launch depth-2 children; depth 3 is refused by OpenCode.
+
+- `explore` is always a strict leaf (no delegation).
+- `auditor` (depth 1, read-only) coordinates parallel depth-2 `explore` sweeps for
+  `/improve :standard`/`:deep` (up to 4/8 concurrent) and large multi-area
+  discovery (up to 4 concurrent), vetting evidence before returning one packet.
+- Specialists (`planner`, `verify`, `implement`, `ui`) at depth 1 may dispatch
+  bounded read-only `explore` lookups (up to 3 concurrent for `planner`/`verify`;
+  up to 2 for `implement`/`ui`); at depth 2 (under `lead`), they inspect directly.
+- `lead` (depth 1, behind worker authority) coordinates approved multi-Todo or
+  mixed `implement`/`ui` plans via depth-2 `explore`, `implement`, `ui`, and
+  independent `verify`, with `edit` denied on `lead` itself and at most 2 bounded
+  in-scope fix-and-reverify cycles.
+
+`explore` may run on a non-zero-data-retention or training-enabled model: every
+agent dispatching `explore` must keep secrets and sensitive content out of briefs.
 
 ## Brief
 
 Send self-contained Markdown as the `subagent.prompt`: no fence, JSON, or
 transcript. Use [explore](templates/explore.md) for `explore`,
-[planner](templates/planner.md) for `planner`, [verify](templates/verify.md),
-or [implement](templates/implement.md) for `implement`/`ui`. Adapt sections;
-replace every placeholder. Keep:
+[auditor](templates/auditor.md) for `auditor`, [planner](templates/planner.md)
+for `planner`, [verify](templates/verify.md) for `verify`,
+[lead](templates/lead.md) for `lead`, or [implement](templates/implement.md) for
+`implement`/`ui`. Adapt sections; replace every placeholder. Keep:
 
 - Identity: unique request ID per dispatch, stable task ID, role, working directory.
 - Boundaries: literal repository-relative paths, directory prefixes ending in `/`,
@@ -59,12 +77,13 @@ questions yourself under the question style.
 
 ## Verify
 
-Use `verify` only for high-risk or cross-cutting changes, conflicting evidence, or
-a user request. Before implementation, record `git status --short` and the base
-SHA. After, pass the verifier the base SHA, the scoped `git diff <base> -- <paths>`
-output (plus new untracked files), the acceptance criteria, and implementer claims
-labeled as claims. `verify` cannot run commands, so runtime proof it cannot see
-stays unverified. Reviews of deleted task tests rely on recorded output only.
+Use `verify` only for high-risk or cross-cutting changes, multi-Todo runs (via
+`lead` at depth 2 or `dev` at depth 1), conflicting evidence, or a user request.
+Before implementation, record `git status --short` and the base SHA. After, pass
+the verifier the base SHA, the scoped `git diff <base> -- <paths>` output (plus
+new untracked files), the acceptance criteria, and implementer claims labeled as
+claims. `verify` cannot run commands, so runtime proof it cannot see stays
+unverified. Reviews of deleted task tests rely on recorded output only.
 
 ## Continuation and report-only
 

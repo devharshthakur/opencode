@@ -25,4 +25,5 @@ Discretion: <ordinary choices left to the worker>
 - V1: <command, expected result, criteria covered>
 
 ## Context
-<Decisive evidence, entry points, limits.>
+<Decisive evidence, entry points, limits. At depth 1, bounded nonsecret `explore`
+lookups (up to 2 concurrent) are allowed; at depth 2 (under `lead`), inspect directly.>

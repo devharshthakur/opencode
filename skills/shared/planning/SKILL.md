@@ -10,7 +10,8 @@ metadata:
 Used by `/plan` and `/setup`. Stay in the current agent and model. The user may
 ask for the optional `planner` subagent: send it a bounded brief
 ([agent-handoff](../agent-handoff/SKILL.md)), then ask its open questions yourself.
-Delegate to `explore` only when it avoids substantial reading in the parent.
+Delegate to `explore` when it avoids substantial reading in the parent, or to
+`auditor` for large multi-area read-only discovery sweeps.
 
 Load `opencode` before relying on OpenCode V2 behavior; plan reload behavior and
 fresh-session validation for OpenCode changes. Load `writing-for-agents` when
@@ -33,7 +34,7 @@ Reversible task-owned local services or containers are allowed when needed for
 discovery under [Resources](../workflow/SKILL.md#resources): disposable storage outside
 the checkout, read-only repository mounts, local-only listeners, no persistent
 storage. Ask before privileged containers, host-wide impact, persistent storage, or
-unclear side effects. `/ask` and `explore` keep stricter limits.
+unclear side effects. `/ask`, `auditor`, and `explore` keep stricter limits.
 
 ## Clarification rounds
 

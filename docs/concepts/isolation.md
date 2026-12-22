@@ -7,12 +7,13 @@ branch, or in a separate worktree. This page helps you choose.
 
 | Mode | Start it with | Where the changes go | Your current files |
 | :--- | :--- | :--- | :--- |
-| Current checkout | `/plan` | The branch you're on | Changed in place |
-| Branch | `/plan :branch` | A new local branch, such as `plan/csv-export` | Same folder, new branch |
-| Worktree | `/plan :worktree` | A new branch in a separate folder | Untouched |
+| Current checkout | `/plan` or `/build` | The branch you're on | Changed in place |
+| Branch | `/plan :branch` or `/build :branch` | A new local branch, such as `plan/csv-export` | Same folder, new branch |
+| Worktree | `/plan :worktree` or `/build :worktree` | A new branch in a separate folder | Untouched |
 
-`/fix` uses the current checkout by default. Ask for a branch or worktree during
-planning if you want one.
+`/build` without a flag honors the pasted plan's `Execution:` isolation mode (or
+defaults to your current checkout). `/fix` uses the current checkout by default. Ask
+for a branch or worktree during planning if you want one.
 
 ## Current checkout
 
