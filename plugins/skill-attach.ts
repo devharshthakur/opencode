@@ -8,16 +8,26 @@
 // `implement`, `ui`), `workflow` is auto-pinned on worker agents (`implement`,
 // `ui`, `lead`), and `agent-handoff` is auto-pinned on coordinator agents (`lead`,
 // `auditor`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
-// the previous command's skills; an empty marker clears them. A trailing
+// the previous command's skills; an empty marker clears them, and `keep` and
+// `approve` commands add to them. A trailing
 // `<!-- opencode:lock ask|discuss|plan|fix|keep|approve -->` marker enforces
 // or updates that workflow's write/execution boundary. Missing pins are
 // restored after every compaction.
 //
+// An approval (`approve <id>` or `/approve`) counts only when it matches the latest
+// pending gate in the conversation. A matched plan gate unlocks edits, swaps the
+// planning skills for `workflow`, pins the plan verbatim, and compacts a large
+// session first. Attached images are pinned by path so they can be reopened after
+// compaction.
+//
 // Session instruction entries are the only state: several plugin instances can
 // serve one session, so nothing is cached in memory.
 
-import { readdir, realpath } from "node:fs/promises"
-import { dirname, isAbsolute, join, relative, resolve } from "node:path"
+import { createHash } from "node:crypto"
+import { mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
 
 const CAVEMAN = "caveman"
@@ -30,24 +40,38 @@ const HANDOFF_AGENTS = new Set(["lead", "auditor"])
 const MANAGED_ALWAYS = new Set([CAVEMAN, PONYTAIL])
 const MODE_KEY = "caveman-mode"
 const LOCK_KEY = "workflow-lock"
+const PLAN_KEY = "approved-plan"
+const IMAGES_KEY = "session-images"
+// Prompt metadata marking where earlier plan gates stop counting as pending.
+const BOUNDARY = "skill-attach.gate-boundary"
+// Skills that only matter until a plan is approved.
+const PLANNING_SKILLS = new Set(["planning", "gate", "codebase-improve"])
+// Approving a plan in a session larger than this compacts it first.
+const APPROVAL_COMPACT_TOKENS = 60_000
 
 const skillMarker = /\n?<!--\s*opencode:skill((?:\s+[a-z0-9-]+)*)\s*-->\s*$/
 const lockMarker = /\n?<!--\s*opencode:lock\s+(ask|discuss|plan|fix|keep|approve)\s*-->\s*$/
 const approvalInputPattern = /\nApproval input:(?:\n([\s\S]*))?$/
 const cavemanOff = /^(stop caveman|normal mode)\b/i
 const cavemanOn = /^(caveman mode\b|\/caveman(?!\s+status\b)(\s|$))/i
-const plainPlanApprove = /^approve\s+r\d+\b/i
+const plainApprove = /^approve\s+(?=[a-z]\d+\b)/i
 const briefFlag = /(?:^|\s):brief(?:\s|$)/i
-const nonPlanGateID = /^(?!r\d+\b)[a-z]\d+\b/i
+const gateID = /^[a-z]\d+\b/i
+const gateLine = /^[ \t*_`]*Gate:[ \t]+(?:plan[ \t]+(r\d+)|commit[ \t]+(c\d+)|github[ \t]+(g\d+))[ \t*_`]*$/gim
+const imageFile = /\.(png|jpe?g|gif|webp)$/i
+const imageData = /^data:image\/(png|jpeg|gif|webp)[^,]*;base64,/i
 const discussDesignFile = /^docs\/design\/[^/]+\.md$/
 
 const compactionNote =
-  "Pinned skills (instruction entries keyed `skill.<id>`) survive compaction; do not restate them. " +
+  "Pinned instruction entries (`skill.<id>`, `approved-plan`, `session-images`) survive compaction; do not restate them. " +
   "Under Important Context, list any skill loaded through the `skill` tool that the remaining work still needs, " +
   "so it can be loaded again."
 
 type LockMode = "ask" | "discuss" | "plan" | "fix"
 type LockDirective = LockMode | "keep" | "approve"
+type SessionMessage = Awaited<ReturnType<Plugin.Context["session"]["context"]>>[number]
+type Approval = { readonly id: string | null; readonly brief: boolean }
+type Gate = { readonly id: string; readonly text: string }
 type DenyRule = { readonly action: string; readonly resource: string; readonly effect: "deny" }
 
 // Pure deny rules only: child subagents inherit session permissions at creation,
@@ -170,29 +194,88 @@ async function isDiscussDesignTarget(root: string, realRoot: string, resource: s
   return discussDesignFile.test(canonRel)
 }
 
+// The approval a prompt carries, or null. `/approve` may omit the gate ID; plain text may not.
+function parseApproval(directive: LockDirective | null, text: string): Approval | null {
+  const input = directive === "approve" ? (approvalInputPattern.exec(text)?.[1] ?? "") : text.replace(plainApprove, "")
+  if (directive !== "approve" && input === text) return null
+  const id = input.split(/\s+/).find((word) => gateID.test(word))
+  return { id: id ? gateID.exec(id)![0].toLowerCase() : null, brief: briefFlag.test(input) }
+}
+
+// The gate an approval binds to: the latest gate of that kind, and only if the ID matches.
+// Without an ID, the last gate-presenting message must hold exactly one gate.
+function pendingGate(messages: readonly SessionMessage[], id: string | null): Gate | null {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]
+    if (message.type === "user" && message.metadata?.[BOUNDARY]) return null
+    if (message.type !== "assistant") continue
+    const text = message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n")
+    const ids = [...new Set([...text.matchAll(gateLine)].map((match) => (match[1] ?? match[2] ?? match[3]).toLowerCase()))]
+    if (ids.length === 0) continue
+    if (id === null) return ids.length === 1 ? { id: ids[0], text } : null
+    if (ids.some((item) => item[0] === id[0])) return ids.includes(id) ? { id, text } : null
+  }
+  return null
+}
+
+// The plan as presented, without its gate block.
+function planBody(text: string): string {
+  const gate = text.search(new RegExp(gateLine.source, "im"))
+  const start = text.search(/^#{1,6}[ \t]+Plan:/m)
+  return text
+    .slice(start === -1 || start > gate ? 0 : start, gate)
+    .replace(/\n[ \t]*```\w*\s*$/, "")
+    .trim()
+}
+
+// Size of the last model request plus its reply, as OpenCode measures it.
+function contextTokens(messages: readonly SessionMessage[]): number {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]
+    if (message.type === "compaction") return 0
+    if (message.type !== "assistant" || !message.tokens) continue
+    const { input, output, reasoning, cache } = message.tokens
+    return input + output + reasoning + cache.read + cache.write
+  }
+  return 0
+}
+
 function resolveNextLock(
   currentLock: LockMode | null,
   directive: LockDirective | null,
   hasSkillMarker: boolean,
-  promptText: string,
+  planApproved: boolean,
 ): LockMode | null {
   if (directive === "ask" || directive === "discuss" || directive === "plan" || directive === "fix") {
     return directive
   }
-  if (directive === "keep") return currentLock
-  if (directive === "approve") {
-    if (currentLock !== "plan" && currentLock !== "fix") return currentLock
-    const input = (approvalInputPattern.exec(promptText)?.[1] ?? "").trim()
-    if (briefFlag.test(input)) return currentLock
-    const tokens = input.split(/\s+/).filter((word) => word && !word.startsWith(":"))
-    if (tokens.some((token) => nonPlanGateID.test(token))) return currentLock
-    return null
+  if (planApproved && (currentLock === "plan" || currentLock === "fix")) return null
+  if (directive === "keep" || directive === "approve") return currentLock
+  return hasSkillMarker ? null : currentLock
+}
+
+type PromptFile = { readonly uri: string; readonly source?: { readonly type: string; readonly uri?: string } }
+
+// A path the agent can reopen. Pasted images, including the short-lived files that
+// clients and macOS put in the system temp folder, are copied to the OpenCode temp folder.
+async function imagePath(file: PromptFile): Promise<string | null> {
+  const url = [file.source?.uri, file.uri].find((uri) => uri?.startsWith("file:"))
+  const inline = imageData.exec(file.uri)
+  const path = url ? fileURLToPath(new URL(url)) : null
+  if (path ? !imageFile.test(path) : !inline) return null
+
+  const temp = await canonicalPath(tmpdir())
+  const folder = join(temp, "opencode", "images")
+  if (path) {
+    const canon = await canonicalPath(path)
+    if (!isInside(temp, canon) || isInside(folder, canon)) return path
   }
-  if (hasSkillMarker) return null
-  if ((currentLock === "plan" || currentLock === "fix") && plainPlanApprove.test(promptText) && !briefFlag.test(promptText)) {
-    return null
-  }
-  return currentLock
+  const bytes = inline ? Buffer.from(file.uri.slice(inline[0].length), "base64") : await readFile(path!)
+  const extension = path ? extname(path).toLowerCase() : `.${inline![1].toLowerCase()}`
+  const target = join(folder, createHash("sha256").update(bytes).digest("hex").slice(0, 16) + extension)
+  await mkdir(folder, { recursive: true, mode: 0o700 })
+  await writeFile(target, bytes, { mode: 0o600 })
+  return target
 }
 
 // Mirrors the `skill` tool's output so the agent can resolve relative paths
@@ -289,6 +372,25 @@ export default Plugin.define({
       }
     }
 
+    async function pinImages(sessionID: string, files: readonly PromptFile[], pinned: unknown) {
+      const known = typeof pinned === "string" ? pinned.split("\n").filter((line) => line.startsWith("- ")) : []
+      const lines = new Set(known)
+      for (const file of files) {
+        try {
+          const path = await imagePath(file)
+          if (path) lines.add(`- ${path}`)
+        } catch (error) {
+          console.error("skill-attach: failed to keep attached image", error)
+        }
+      }
+      if (lines.size === known.length) return
+      const value = [
+        "Images attached in this session. Compaction keeps only a short description of them; reopen one with `read` when visual detail matters.",
+        ...lines,
+      ].join("\n")
+      await ctx.session.instructions.entry.put({ sessionID, key: IMAGES_KEY, value })
+    }
+
     // After compaction, re-pin the always-on skills the session's agent should have.
     async function restore(sessionID: string) {
       try {
@@ -346,11 +448,24 @@ export default Plugin.define({
           const wasOn = present.get(MODE_KEY) !== modeValue(false)
           const on = cavemanOff.test(text) ? false : cavemanOn.test(text) ? true : wasOn
 
+          const approval = parseApproval(lockDirective, text)
+          const messages = approval ? await ctx.session.context({ sessionID }) : []
+          const gate = approval ? pendingGate(messages, approval.id) : null
+          const planApproved = gate !== null && gate.id.startsWith("r") && !approval?.brief
+
           const pinnedIDs = [...present.keys()].filter((key) => key.startsWith("skill.")).map((key) => key.slice(6))
           const always = alwaysSkills(session.agent, on)
-          const command = skillMatch ? [...new Set(skillMatch[1].split(/\s+/).filter(Boolean))] : null
+          const marked = skillMatch ? [...new Set(skillMatch[1].split(/\s+/).filter(Boolean))] : []
+          const current = pinnedIDs.filter((id) => !MANAGED_ALWAYS.has(id))
+          // `/approve` and `/use:worker` continue the current workflow: they add to its skills instead of replacing them.
+          const continues = lockDirective === "approve" || lockDirective === "keep"
+          const command = skillMatch && !continues ? marked : null
 
-          const keep = new Set([...always, ...(command ?? pinnedIDs.filter((id) => !MANAGED_ALWAYS.has(id)))])
+          const wanted = command ?? [...current, ...marked]
+          const keep = new Set([
+            ...always,
+            ...(planApproved ? [...wanted.filter((id) => !PLANNING_SKILLS.has(id)), WORKFLOW] : wanted),
+          ])
           const removed = pinnedIDs.filter((id) => !keep.has(id))
           // A command re-pins its own skills so their text is current.
           const added = [...keep].filter((id) => !pinnedIDs.includes(id) || command?.includes(id))
@@ -360,11 +475,25 @@ export default Plugin.define({
           if (first || on !== wasOn) await setMode(sessionID, on)
 
           const currentLock = parseLock(present.get(LOCK_KEY))
-          const nextLock = resolveNextLock(currentLock, lockDirective, skillMatch !== null, text)
+          const nextLock = resolveNextLock(currentLock, lockDirective, skillMatch !== null, planApproved)
           const explicitLock =
             lockDirective === "ask" || lockDirective === "discuss" || lockDirective === "plan" || lockDirective === "fix"
           if (nextLock !== currentLock || explicitLock) {
             await setLock(sessionID, nextLock, present.has(LOCK_KEY))
+          }
+
+          if (event.prompt.files?.length) await pinImages(sessionID, event.prompt.files, present.get(IMAGES_KEY))
+
+          if (explicitLock || planApproved) event.metadata = { ...event.metadata, [BOUNDARY]: true }
+          if (planApproved) {
+            const value = `Approved: plan ${gate.id}. The user approved exactly this revision, quoted verbatim:\n\n${planBody(gate.text)}`
+            await ctx.session.instructions.entry.put({ sessionID, key: PLAN_KEY, value })
+            // A steered compaction runs before this prompt, which then stays verbatim after the summary.
+            if (contextTokens(messages) > APPROVAL_COMPACT_TOKENS) {
+              await ctx.session.compact({ sessionID, delivery: "steer" })
+            }
+          } else if (command && present.has(PLAN_KEY)) {
+            await ctx.session.instructions.entry.remove({ sessionID, key: PLAN_KEY })
           }
         } catch (error) {
           console.error("skill-attach: failed to update session state", error)
