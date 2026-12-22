@@ -20,7 +20,6 @@ Each is brought in by its command and stays active until you run another one.
 
 | Skill | Command | What it does |
 | :--- | :--- | :--- |
-| `plan` | `/plan` | Explores read-only, settles open questions, and writes a plan for approval. |
 | `fix` | `/fix` | Investigates a bug in a disposable environment and proposes a repair with evidence. |
 | `codebase-improve` | `/improve` | Audits the codebase, prioritizes findings, and plans the ones you pick. |
 | `discuss` | `/discuss` | Runs a design conversation and produces a design record. |
@@ -28,18 +27,19 @@ Each is brought in by its command and stays active until you run another one.
 | `create-skill` | `/create:skill` | Designs a project-local skill and writes it after plan-gate approval. |
 | `commit` | `/commit`, `/commit:auto` | Groups changes into small commits that follow the project's conventions. |
 | `gh` | `/gh` | Runs GitHub operations through tiered previews and `github` gates, including PR delivery from local work. |
-| `worker` | `/use:worker` | Turns on helper agents for the current task. |
+| `worker` | `/use:worker` | Turns on helper agents for the current task and defines when they may be used. |
 
 All of these are hidden.
 
 ## Shared skills
 
-Used by the command skills. All four are hidden.
+Used by commands and by the command skills. All five are hidden.
 
 | Skill | What it does |
 | :--- | :--- |
-| `workflow` | Brought in by `/approve`, `/build`, auto-pinned on `implement`/`ui` workers, and used by command skills. The rules behind every gate: what approval covers, how approved work runs, how temporary files and processes are cleaned up, and what the final report contains. |
-| `planning` | Shared discovery boundaries, clarification rounds, and approval-ready plan format, pinned by `/plan`, `/setup`, and `/improve`. |
+| `planning` | Discovery limits, clarification rounds, and the plan format. Pinned by `/plan`, `/setup`, and `/improve`. |
+| `gate` | The rules behind every gate: what it looks like and what an approval covers. Pinned by every command that ends in a gate. |
+| `workflow` | How approved work runs, how temporary files and processes are cleaned up, and what the final report contains. Pinned once a plan is approved, by `/build`, `/quick`, `/fix`, and `/fix:quick`, and on the `implement`, `ui`, and `lead` helpers. |
 | `agent-handoff` | How `dev` writes briefs for helpers and checks what they send back. |
 | `git-isolation` | Creates the approved branch or worktree before any edit. Never commits or pushes. |
 
@@ -79,8 +79,8 @@ also works directly with `browse` MCP or OpenCode Desktop's built-in `browser`.
 
 ## Helper scripts
 
-Some skills include scripts that gather facts quickly. None of them change your
-project.
+Some skills include scripts that do the repeatable parts. Only `series.py` changes your
+project, by creating commits you approved.
 
 | Script | Used by | What it does |
 | :--- | :--- | :--- |
@@ -88,6 +88,7 @@ project.
 | `skills/fix/scripts/diagnostic-env.py` | `/fix` | Copies your current files into a disposable folder for investigation. |
 | `skills/git-isolation/scripts/preflight.sh` | Approved work | Checks the checkout state before any edit. |
 | `skills/commit/scripts/conventions.sh` | `/commit`, `/commit:auto` | Shows recent commit subjects and any commit convention files. |
+| `skills/commit/scripts/series.py` | `/commit`, `/commit:auto`, `/gh` | Checks a commit series, prints its table, and creates the commits. |
 | `skills/gh/scripts/pr-target.sh` | `/gh` | Resolves the base branch and target repository for PR delivery. |
 | `skills/gh/scripts/context.sh` | `/gh` | Works out which repository to act on and your access to it. |
 | `skills/gh/scripts/item.sh` | `/gh` | Shows the current state of issues and pull requests, with a fingerprint to spot later changes. |

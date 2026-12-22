@@ -1,6 +1,6 @@
 # Plugins
 
-oc ships two small plugins in `plugins/`. OpenCode loads them automatically; the
+oc ships three small plugins in `plugins/`. OpenCode loads them automatically; the
 only dependency is `@opencode/plugin`, pinned in `package.json`.
 
 ## `skill-attach`
@@ -18,18 +18,19 @@ A pinned skill is stored in the session's instructions, under the key
    (`dev`, `implement`, `ui`), `workflow` on worker agents (`implement`, `ui`,
    `lead`), and `agent-handoff` on coordinator agents (`lead`, `auditor`);
 2. reads trailing `<!-- opencode:skill ... -->` markers on a command and pins those
-   skills, replacing the previous command's skills;
+   skills, replacing the previous command's skills (commands with a `keep` or
+   `approve` lock marker add to them instead);
 3. clears the previous command's skills when the marker is empty;
 4. re-pins any missing always-on skills for the session's agent after every compaction.
 
 The marker looks like this:
 
 ```md
-<!-- opencode:skill plan workflow -->
+<!-- opencode:skill planning gate -->
 ```
 
 Skill IDs are separated by spaces. A marker lists every skill the command always
-needs, including shared ones such as `workflow`. The marker is removed from the
+needs, including shared ones such as `gate`. The marker is removed from the
 message before the model sees it. Plain messages without a marker keep the current
 skills.
 
@@ -75,11 +76,33 @@ session permissions (`ctx.session.update`), so child subagents never inherit ext
 | `plan` | `/plan`, `/improve`, `/setup`, `/create:skill` | Denies `edit` and `implement`/`ui`/`lead` subagents until approval |
 | `fix` | `/fix` | Denies `implement`/`ui`/`lead` subagents; `permission.hook("evaluate")` denies every `edit` inside the original checkout until approval |
 | `keep` | `/use:worker` | Preserves the current workflow lock |
-| `approve` | `/approve` | Unlocks `plan` and `fix` unless `:brief` or a non-plan gate ID is passed |
+| `approve` | `/approve` | Unlocks `plan` and `fix` when the approval matches the pending plan gate |
 
-Plain `approve r<N>` (without `:brief`) also unlocks `plan` and `fix`, and commands
-with `<!-- opencode:skill ... -->` and no lock marker (such as `/build`, `/quick`, or
-`/fix:quick`) clear any active lock.
+Commands with `<!-- opencode:skill ... -->` and no lock marker (such as `/build`,
+`/quick`, or `/fix:quick`) clear any active lock.
+
+### Approvals
+
+`approve r<N>` and `/approve` are checked against the conversation:
+
+- The ID must match the latest gate of its kind that the agent presented. `/approve`
+  without an ID needs exactly one gate in the last message that has any.
+- Gates from before the last workflow command or plan approval no longer count.
+- If no gate matches, edits stay locked.
+
+A matched plan approval (without `:brief`) then:
+
+1. clears the lock and swaps `planning`, `gate`, and `codebase-improve` for `workflow`;
+2. pins the plan word for word under `approved-plan`, until another command starts;
+3. compacts the session first when it's above 60,000 tokens.
+
+Commit and GitHub approvals keep the `commit` or `gh` skill pinned.
+
+### Attached images
+
+Each attached PNG, JPEG, GIF, or WebP is listed by path under `session-images`, so the
+agent can reopen it after compaction. Images pasted inline or stored in the system
+temporary folder are first copied to `images/` in OpenCode's temporary folder.
 
 ### Code Mode guards
 
@@ -115,8 +138,20 @@ The settings are constants at the top of `plugins/skill-attach.ts`:
 | `PONYTAIL_AGENTS` | `dev`, `implement`, `ui` | Agents that receive the pinned `ponytail` skill |
 | `WORKFLOW_AGENTS` | `implement`, `ui`, `lead` | Worker agents that receive an auto-pinned `workflow` skill |
 | `HANDOFF_AGENTS` | `lead`, `auditor` | Coordinator agents that receive an auto-pinned `agent-handoff` skill |
+| `PLANNING_SKILLS` | `planning`, `gate`, `codebase-improve` | Skills dropped when a plan is approved |
+| `APPROVAL_COMPACT_TOKENS` | `60000` | Session size above which approving a plan compacts first |
 | `LOCK_PERMISSIONS` | Per-mode deny rules | Session permissions applied for `ask`, `discuss`, `plan`, and `fix` |
 | `CODEMODE_GUARD` | `opencode_*`, `automation_*` | Code Mode tools checked via `ctx.permission.assert` (`CODEMODE_TOOL_ACTION` also checks normalized tool action) |
+
+## `context-budget`
+
+Keeps requests small:
+
+- Limits every model's working window to 250,000 tokens (`WINDOW`). With
+  `buffer: "20%"`, [compaction](../concepts/compaction) then starts at 200,000 tokens.
+  Models with a smaller window keep their own.
+- Removes the image and video creation tools' signatures from the prompt
+  (`UNPINNED_TOOLS`). The agent can still find and use both tools.
 
 ## `english-output`
 

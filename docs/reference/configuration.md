@@ -11,7 +11,7 @@ What each setting in oc's config files does. For step-by-step changes, see
 | `opencode.sample.jsonc` | Yes | The starting point you copy to `opencode.jsonc`. Uses only `{env:...}` references for keys. |
 | `cli.json` | Yes | Terminal interface settings: theme, diffs, notifications, permission prompts. |
 | `AGENTS.md` | Yes | Rules every agent follows. |
-| `package.json` | Yes | The plugin dependency, config check (`npm run check`), and docs site scripts. |
+| `package.json` | Yes | The plugin dependency, config check and tests (`npm run check`), and docs site scripts. |
 
 `service.json` is also ignored by Git. OpenCode writes it; don't edit or commit it.
 
@@ -108,16 +108,30 @@ configuration; see [Protected files](./agents#protected-files).
 ```jsonc
 "compaction": {
   "auto": true,
-  "background": false,
-  "keep": { "tokens": 0 },
+  "background": true,
+  "keep": { "tokens": 8000 },
   "buffer": "20%",
 },
 ```
 
-OpenCode's native automatic compaction compacts when the session nears the active
-model's context limit, reserving 20% headroom (`buffer: "20%"`) and keeping no recent
-turns beside the summary (`keep.tokens: 0`). See
-[Compaction](../concepts/compaction).
+Compacts automatically when 20% of the model's window is left (`buffer: "20%"`), which
+is 200,000 tokens with the [`context-budget` plugin](./plugins#context-budget). The
+summary is written in the background and keeps about 8,000 tokens of recent messages.
+See [Compaction](../concepts/compaction).
+
+### Formatter and tool output
+
+```jsonc
+"formatter": true,
+"tool_output": { "max_bytes": 32768 },
+```
+
+`formatter` runs OpenCode's built-in formatters after an edit when the project uses
+one. The first edit to an unformatted file can produce a larger diff.
+
+`tool_output.max_bytes` limits one text result to 32 KB. A longer result keeps its
+start and end, and the full text is saved to a file the agent can read. Images aren't
+affected.
 
 ### Warming and worktrees
 
