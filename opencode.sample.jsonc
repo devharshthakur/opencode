@@ -82,10 +82,14 @@
   ],
   "compaction": {
     "auto": true,
-    "background": false,
-    "keep": { "tokens": 0 },
+    "background": true,
+    "keep": { "tokens": 8000 },
     "buffer": "20%",
   },
+  // Format files after edits when the project has a supported formatter.
+  "formatter": true,
+  // Longer text results keep both ends; the full text is saved to a file.
+  "tool_output": { "max_bytes": 32768 },
   // Set to true to keep prompt caches warm across idle pauses (uses extra requests).
   "warming": false,
   "experimental": { "todo": true },
