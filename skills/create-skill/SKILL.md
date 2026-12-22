@@ -81,13 +81,7 @@ Present a compact **skill design plan** using `## Plan: Create skill <id>` and
 
 For an existing target, show the current files and the proposed additive changes.
 Never overwrite or delete existing files without explicit approval. End with the
-[plan gate](../shared/workflow/SKILL.md#plan-gates) for local execution:
-
-```text
-Gate: plan r<N>
-Ready to implement revision <N> locally, without isolation, commits, or publishing.
-Reply `approve r<N>` (or `/approve`) to proceed, or describe changes.
-```
+[plan gate](../shared/gate/SKILL.md#plan-gates) for the current checkout.
 
 Completion: the user has approved the exact revision through `approve r<N>` or
 `/approve`. Changed files, scope, or invocation mode increment the revision and

@@ -90,10 +90,9 @@ Record repair execution location separately from diagnosis:
 - Resolve reliance on dirty original work before approval; copying it for diagnosis
   does not authorize transplanting it into an implementation checkout.
 - No staging, commits, fetch, publishing, or implementation dispatch is implied.
-  Direct execution is the default under `workflow` Authority; optional worker orchestration
-  belongs to that policy, not a file-count heuristic.
+  Direct execution is the default; workers need authority from `worker`.
 
-Follow the `workflow` skill's plan gate for the final plan and execution transition.
+Follow the `gate` skill's plan gate for the final plan and execution transition.
 Plan approval authorizes only the named repair phases and operation limits.
 
 ## 4. Retain, resume, and dispose
@@ -130,7 +129,8 @@ explicitly reported cleanup blockers.
 
 ## Conditional dependencies
 
-- `workflow`: Resources before diagnostic resources and at cleanup gates; plan gate for approval; Execute for the approved repair, directly by default.
+- `gate`: plan gate for approval.
+- `workflow`: Resources before diagnostic resources and at cleanup gates; Execute for the approved repair, directly by default.
 - `diagnosing-bugs`: diagnostic method and verification of approved repair.
 - `opencode`: OpenCode tasks, before relying on current V2 behavior.
 - `writing-for-agents`: designing agent instructions, commands, or skills.
