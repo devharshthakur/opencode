@@ -32,10 +32,27 @@ new files. Add a description to narrow it.
 ```
 
 Same grouping and table, but oc creates the commits without waiting. Running the
-command is the approval. It still stops if it finds a secret, files it isn't sure
-belong to the task, or staged changes outside the scope you gave.
+command is the approval.
+
+Both commands stop if something looks like a secret, a file is only partly staged or
+isn't assigned to a commit, staged changes fall outside the scope you gave, or a Git
+hook fails. `/commit` also stops if a file changed after you saw the table.
 
 Neither command amends, pushes, or opens a pull request.
+
+## Limit the files per commit: `:max`
+
+```text
+/commit :max=5
+/commit:auto :max=5 only the docs changes
+```
+
+`:max=<n>` sets the most files one commit may contain, for both commands. oc splits a
+larger change into several commits in dependency order, and the commit script refuses
+any commit above the limit.
+
+A renamed file counts as two, the old path and the new one. With a very low limit,
+one commit may not work without the next.
 
 ## Open a pull request: `/gh`
 

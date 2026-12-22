@@ -68,7 +68,7 @@ Without an argument, the work happens in your current checkout. `:branch` or
 See [Isolation](../concepts/isolation) and the
 [plan options](../guides/plan-and-build#options).
 
-- **Skill:** `plan`, `planning`, `workflow`
+- **Skill:** `planning`, `gate`
 
 ### `/approve`
 
@@ -84,7 +84,11 @@ Without an ID, it works only when exactly one gate is pending.
 brief for another model to execute. It can't be used on a commit or GitHub gate. See
 [Approval gates](../concepts/approval-gates).
 
-- **Skill:** `workflow`
+Approving a plan pins it to the session and, above 60,000 tokens, compacts the session
+first. An ID that doesn't match the latest plan leaves your files locked.
+
+- **Skill:** `gate`, added to the current skills; an approved plan swaps `planning` and
+  `gate` for `workflow`
 
 ### `/build`
 
@@ -115,7 +119,7 @@ Reproduces the bug in a disposable copy of your project, tests hypotheses there,
 and proposes a repair with evidence. Your checkout isn't touched until you approve
 the repair plan. It diagnoses your current files, including uncommitted ones.
 
-- **Skill:** `fix`, `workflow`, `diagnosing-bugs`
+- **Skill:** `fix`, `gate`, `workflow`, `diagnosing-bugs`
 
 ### `/improve`
 
@@ -131,7 +135,7 @@ focus. The depth and focus options are listed in
 [Improve a codebase](../guides/improve-codebase#options). Helper agents are allowed
 for `/improve` work without `/use:worker`.
 
-- **Skill:** `codebase-improve`, `plan`, `planning`, `workflow`
+- **Skill:** `codebase-improve`, `planning`, `gate`
 
 ### `/setup`
 
@@ -142,7 +146,7 @@ for `/improve` work without `/use:worker`.
 Reads a setup guide, checks it against the project's existing tools and versions,
 and plans the changes. Approving applies them in your current checkout, uncommitted.
 
-- **Skill:** `setup`, `planning`, `workflow`
+- **Skill:** `setup`, `planning`, `gate`
 
 ### `/create:skill`
 
@@ -155,7 +159,7 @@ skill after approval. The default location is the current project's
 `.opencode/skills/<id>/SKILL.md`. Ask explicitly for the global `skills/` folder.
 It asks before replacing an existing skill.
 
-- **Skill:** `create-skill`, `workflow`
+- **Skill:** `create-skill`, `gate`
 
 ## Direct work
 
@@ -195,7 +199,7 @@ for the task you name. It adds no permissions: plan approval, isolation, and
 delivery rules still apply. It ends when the task ends. See
 [Use workers](../guides/use-workers).
 
-- **Skill:** `worker`, `workflow`, `agent-handoff`
+- **Skill:** `worker`, `agent-handoff`, added to the current skills
 
 ## Delivery
 
@@ -205,24 +209,29 @@ after you approve its gate.
 ### `/commit`
 
 ```text
-/commit [<paths or description>]
+/commit [:max=<n>] [<paths or description>]
 ```
 
 Shows a table of proposed commits and ends with a commit gate. Nothing is staged
-until you approve. Without arguments it covers every change, including untracked
-files. Changing the grouping or messages needs a new approval.
+until you approve. Without a path or description it covers every change, including
+untracked files. Changing the grouping or messages needs a new approval. A script checks the
+series, and stops if files changed since the proposal, a file is unassigned or partly
+staged, something looks like a secret, or a Git hook fails.
 
-- **Skill:** `commit`, `workflow`
+`:max=<n>` limits each commit to `<n>` files. See
+[Limit the files per commit](../guides/commit-and-pr#limit-the-files-per-commit-max).
+
+- **Skill:** `commit`, `gate`
 
 ### `/commit:auto` {#commit-auto}
 
 ```text
-/commit:auto [<paths or description>]
+/commit:auto [:max=<n>] [<paths or description>]
 ```
 
-Same as `/commit`, but running it is the approval: it shows the table, then commits.
+Same as `/commit`, but running it is the approval: it commits, then shows the table.
 It stops for secrets, unclear ownership, or staged changes outside the scope you
-gave. It never amends or pushes.
+gave. It never amends or pushes. `:max=<n>` works the same way.
 
 - **Skill:** `commit`
 
@@ -243,7 +252,7 @@ the link. Without `:repo=`, `/gh` uses the GitHub CLI's default repository. Bare
 `/gh` asks what to do. See [Work with GitHub](../guides/github) and
 [Commit and open a PR](../guides/commit-and-pr#open-a-pull-request-gh).
 
-- **Skill:** `gh`, `workflow`
+- **Skill:** `gh`, `gate`
 
 ## Where commands live
 
