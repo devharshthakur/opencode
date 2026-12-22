@@ -543,6 +543,17 @@ function runTypecheck() {
 
 const typechecker = runTypecheck()
 
+// 9. Behavior tests for the plugins and the commit script
+try {
+  execFileSync(
+    process.execPath,
+    ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "--test", "--test-reporter=dot", "tests/*.test.mjs"],
+    { cwd: root, stdio: "pipe" },
+  )
+} catch (error) {
+  fail(`Tests failed:\n${error.stdout?.toString() ?? ""}${error.stderr?.toString() ?? error.message}`.trim())
+}
+
 if (errors.length > 0) {
   console.error(`oc check failed (${errors.length} issue${errors.length === 1 ? "" : "s"}):`)
   for (const message of errors) console.error(`- ${message}`)
@@ -552,6 +563,6 @@ if (errors.length > 0) {
 console.log(
   `oc check passed: ${agentFiles.length} agents, ${commandFiles.length} commands` +
     (projectCommandFiles.length > 0 ? ` (+${projectCommandFiles.length} project)` : "") +
-    `, ${skillIDs.size} skills` +
+    `, ${skillIDs.size} skills, tests` +
     (typechecker ? `, typecheck via \`${typechecker}\`` : " (typecheck skipped: neither tsc nor bun found)"),
 )
