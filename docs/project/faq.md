@@ -3,7 +3,7 @@
 ## Is oc a fork of OpenCode?
 
 No. oc is a configuration for [OpenCode](https://opencode.ai): agents, commands,
-skills, and two small plugins. OpenCode itself is unchanged, and you update it
+skills, and three small plugins. OpenCode itself is unchanged, and you update it
 separately.
 
 ## Does it work in every project?

@@ -13,7 +13,10 @@ Notable changes to oc. The format follows
 - The eleven `/improve:*` variants are replaced by one `/improve` command with
   depth and focus arguments, such as `/improve :deep :security`.
 - The shared policy skills (`execution`, `cleanup`, `reporting`, `verification`,
-  `approval-handoff`, `pr-offer`) are merged into one `workflow` skill.
+  `approval-handoff`, `pr-offer`) are merged into two: `gate` for approvals and
+  `workflow` for running, cleaning up, and reporting approved work.
+- The `plan` skill is merged into `planning`. Custom commands that pin `plan` should
+  pin `planning gate` instead.
 - Agent models are set only in `opencode.jsonc`. Agent files no longer pin a
   model.
 - `/pr` is removed. Ask `/gh` for a pull request in plain words, such as
@@ -30,9 +33,19 @@ Notable changes to oc. The format follows
   and so on for commits.
 - `/qk`, a short alias for `/quick`.
 - The `planner` helper, for a plan draft from a heavier model on request.
-- The `ponytail` skill, active in every session, for small complete changes.
+- The `ponytail` skill, active on the agents that edit files, for small complete changes.
 - The `skill-attach` plugin. It keeps command skills active across follow-up
-  messages and compaction, and triggers compaction at 180,000 tokens.
+  messages and compaction, and unlocks edits only when an approval matches the
+  latest plan.
+- The `context-budget` plugin. It limits every model's working window to 250,000
+  tokens, so automatic compaction starts at 200,000.
+- Approved plans are pinned word for word, and approving one in a session above
+  60,000 tokens compacts it first.
+- Attached images can be reopened after compaction.
+- A commit script that checks a series, prints its table, and creates it in one step.
+- `:max=<n>` on `/commit` and `/commit:auto`, to limit the files in each commit.
+- Plans record key evidence and, when images are attached, visual requirements.
+- Tests for the plugins and the commit script, run by `npm run check`.
 - `/gh`, for GitHub work in plain words: issues, pull requests, reviews, merges,
   releases, Actions runs, repositories, forks, and a triage overview. Reads run
   straight away, single additive writes after a preview, and the rest behind
@@ -50,11 +63,13 @@ Notable changes to oc. The format follows
   the end of a task.
 - Every command uses the session model; command files no longer pin models.
 - New default model for each agent.
-- OpenCode's automatic compaction is off, and compaction keeps no recent
-  conversation next to the summary.
-- Terminal defaults: `opencode-classic` dark theme, no session tabs, hidden
-  session sidebar.
-- `@opencode/plugin` updated to 2.5.0.
+- OpenCode's automatic compaction is on. It runs in the background and keeps about
+  8,000 tokens of recent messages next to the summary.
+- Each command pins only the skills its phase needs, which shortens every request.
+- Built-in formatters run after edits, and one text tool result is limited to 32 KB.
+- Terminal defaults: `opencode-classic` theme, no session tabs, hidden session
+  sidebar.
+- `@opencode/plugin` updated to 2.6.7.
 
 ### Removed
 
@@ -62,9 +77,10 @@ Notable changes to oc. The format follows
 
 ### Fixed
 
+- `/approve` no longer drops the `commit` or `gh` skill just before it's needed.
 - `/setup` now follows the same plan and approval flow as `/plan`.
 - Skills are restored after compaction.
-- Commands pin every skill they always need, such as `workflow`. Pinned skills
+- Commands pin every skill they always need. Pinned skills
   carry their base directory and file list, so the agent no longer reloads them
   with the `skill` tool.
 
