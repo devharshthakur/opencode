@@ -1,34 +1,58 @@
 ---
 name: worker
-description: Authorize task-scoped worker execution directly via explicit invocation
+description: Worker authority and dispatch rules, activated by explicit invocation
 metadata:
   opencode/autoinvoke: false
 ---
 
-# Worker opt-in
+# Workers
 
-Use only when the user explicitly invokes `/use:worker` or `@worker`. That
-invocation directly authorizes task-scoped worker execution under the
-[`workflow` Authority](../shared/workflow/SKILL.md#authority),
-which defines the authority rules; do not ask for a separate confirmation. No
-command or workflow may invoke this skill to grant itself authority. Keep the
-current session and model.
+## Authority
+
+The single definition of worker authority. Read-only `explore`, `auditor`, and
+`verify` need no opt-in. Implementation workers (`implement`, `ui`, `lead`) are
+allowed only when:
+
+- the user invokes `/use:worker` or `@worker` for the identified task (no separate
+  confirmation); or
+- the task originates from `/improve`, including nested planning or fixing.
+
+No command or workflow may load this skill to grant itself authority. Record the
+authority source and task boundary. It covers every worker and continuation the task
+needs and ends at task completion or cancellation; unrelated tasks start direct. It
+never replaces plan approval, expands scope, adds operations, or overrides
+direct-only instructions, isolation, validation, or delivery gates. Never change the
+parent model, override configured worker models, or add fallbacks.
+
+## Start
 
 1. Identify the task, outcome, checkout, existing plan/revision, approval, and
-   execution ownership; ask for a task if none is identifiable. Reconcile
-   running, completed, or uncertain worker state before dispatching. Record the
-   authority source.
+   execution ownership; ask for a task if none is identifiable. Reconcile running,
+   completed, or uncertain worker state before dispatching.
 2. Follow the originating command's planning and approval gates. If no sufficient
-   approved plan exists, load `plan`, prepare one without implementing, state that
-   worker authority is already active, and request only `approve r<N>` through the gate prompt. Prepare the
-   detailed worker brief for the [`agent-handoff` skill](../shared/agent-handoff/SKILL.md);
-   the user sees only the concise plan.
-3. Once the exact plan is approved and ownership is reconciled, dispatch `lead`
-   for multi-Todo (2+) or mixed `implement`/`ui` plans, or dispatch `implement`
-   (or `ui` for UI work) directly for single-Todo plans, with the approved handoff.
-   Reconcile ownership before each dispatch, and add workers or continuations as
-   the task needs without another prompt.
+   approved plan exists, load `planning` and `gate`, prepare one without implementing,
+   and state that worker authority is already active. The user sees only the concise plan.
+3. Once the exact plan is approved, write the brief with
+   [`agent-handoff`](../shared/agent-handoff/SKILL.md) and dispatch.
 
-Plan approval, scope-change, isolation, delivery, and permission gates stay
-binding. Worker authority ends at task completion or cancellation; unrelated tasks
-run directly. No persistent configuration or model changes.
+## Dispatch
+
+Route multi-Todo plans (2+ Todos) or mixed `implement`/`ui` plans to `lead` with the
+lead template; dispatch single-Todo plans directly to `implement` (or `ui` for UI
+work) with the implementation template.
+
+Direct `implement`/`ui` dispatch runs sequentially by default; for one worker per
+Todo, validate prior proof and diff before the next, with T1 preparing approved
+isolation and later Todos reusing it. Each agent's own prompt defines its depth and
+delegation limits.
+
+The brief carries approval text, revision, assigned Todos (snapshot, stable IDs,
+plan order), the approved plan, boundaries, isolation/base, preservation, acceptance,
+validation, triggered skills, and the authority source. Branch mode allows branch
+creation only; worktree mode allows branch and worktree creation (`plan/` or `fix/`
+names). Neither allows staging, commits, push, or PRs. The `/fix` diagnostic copy is
+not implementation isolation.
+
+Never duplicate running or completed work. Denied dispatch is a blocker, not a reason
+to switch mode silently. Assess returned evidence and cleanup before updating the
+parent's Todo list; a successful tool return is not proof.
