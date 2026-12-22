@@ -44,7 +44,7 @@
     "volume": 0.8
   },
   "highlights": false,
-  "animations": false,
+  "animations": true,
   "scroll": {
     "speed": 3,
     "acceleration": true
