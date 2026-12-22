@@ -7,39 +7,25 @@ metadata:
 
 # Commit
 
-The caller supplies task scope or a default-scope policy, confirmation policy, and
-optional grouping policy; this skill grants no authority. Loading it or asking
-about commit messages does not approve staging.
+The caller supplies scope, confirmation policy, and optional grouping and file limit;
+this skill grants no authority. Loading it or asking about commit messages does not approve staging.
 
-Use the [fixed output templates](references/output.md) for all callers,
-including automatic and PR-scoped commits. Keep exact messages verbatim.
-
-**Mandatory table:** every commit proposal, standalone result, and standalone blocker
-MUST open with the commit table from `references/output.md`, for every caller and
-every display request. Read that file before composing any of them. Prose, lists,
-per-commit code blocks, or a reply without the table are invalid; rewrite before
-sending. A request to change the display format does not waive this.
+`scripts/series.py` checks the series, prints every table, and creates the commits. It
+is trusted: run it without reading it, with the checkout as workdir. Its Markdown is
+the reply: send it unchanged, with nothing before or after it, whatever display format
+is requested. Never stage or commit by hand.
 
 ## Inspect
 
-1. Start from the command's invocation snapshot: `preflight.sh` output (branch,
-   status with every untracked file listed individually, staged/unstaged
-   statistics) and `scripts/conventions.sh` output (recent commit subjects and
-   convention files). Both are trusted read-only helpers; run them, do not read
-   them. For any missing output (no snapshot, or a caller such as `/gh` PR delivery
-   whose snapshot lacks conventions), run the missing helper with the checkout as
-   workdir: `sh ../git-isolation/scripts/preflight.sh` or `sh scripts/conventions.sh`,
-   both resolved against this skill's base directory. A section marked
-   `[truncated ...]` must be inspected separately. Then inspect full staged and
-   unstaged diffs and untracked contents; statistics are not ownership proof.
-   Read any listed convention file before proposing messages.
-2. Attribute every included path/hunk to the requested scope. Arguments may narrow
-   scope. When the caller gives no scope and defines the default as current changes,
-   the scope is every tracked change, staged or unstaged (modification or deletion),
-   plus every untracked file, enumerated individually. Stop for unclear ownership,
-   secrets, staged changes outside a supplied narrower scope, or mixed unrelated
-   hunks under that narrower scope.
-3. If no in-scope changes remain, report "nothing to commit" and stop.
+1. Use the snapshot in the command's message: branch, status, statistics, recent
+   subjects, and convention files. Only when there is none (such as `/gh` PR delivery),
+   run `sh ../git-isolation/scripts/preflight.sh` and `sh scripts/conventions.sh`,
+   resolved against this skill's base directory. Inspect a `[truncated ...]` section
+   separately. Read any listed convention file.
+2. Read the full staged and unstaged diffs and untracked contents, and attribute every
+   path to the requested scope. Without a scope, include every tracked change and every
+   untracked file. Stop for unclear ownership, secrets, or mixed unrelated hunks under
+   a narrower scope.
 
 ## Propose
 
@@ -51,67 +37,42 @@ sending. A request to change the display format does not waive this.
   description, body, and footers, wrap identifiers, paths, npm package names, and
   web technology names used by the project (languages, frameworks, libraries,
   tools, package managers) in backticks, preserving their original casing. Leave
-  the `type(scope)!:` prefix untouched, including a technology name used as the
-  scope, and never double-wrap an existing code span. Never invent a breaking
-  change.
+  the `type(scope)!:` prefix untouched, and never double-wrap an existing code span.
+  Never invent a breaking change.
 - Default to small, coherent commits: one concern per commit, in dependency order,
   each independently reviewable and not knowingly broken. Keep tightly coupled
-  changes together; path or hunk count alone is not a reason to split. If unrelated
-  concerns share a path, keep that path in one commit or stop for a revised grouping.
-  When the caller requests one commit or a specific grouping, follow that instead.
-- Retain the exact path-to-commit mapping and full messages for execution. Present
-  the ordered messages and file counts as the commit table in `references/output.md`,
-  not individual paths, unless asked. Requested branch or merge steps go in its
-  Item/Value table.
-  With confirmation required, obtain direct approval before staging or committing,
-  using the [approval gate protocol](../shared/workflow/SKILL.md#approval-gate)
-  (`c<N>` IDs, resolution rules, scope re-check).
-  Changed paths, grouping, or messages require renewed approval (next `c<N>`) even if counts
-  match. If the exact mapping cannot be recovered after interruption, reconcile
-  it and obtain renewed approval before proceeding. With not-required policy,
-  proceed within the explicit invocation's scope.
+  changes together. If unrelated concerns share a path, keep that path in one commit
+  or ask. When the caller requests a specific grouping, follow it.
+- With a file limit (`:max=<n>`), add `"max": <n>` to every series until the user
+  changes it. It overrides the grouping rules above: split a larger change into
+  consecutive commits in dependency order, each with a message for its own part and
+  working on its own where the limit allows. A rename counts as two files.
 
-## Create and verify
+Pass the series on stdin. Every changed path belongs to exactly one commit, or to
+`leave` when it is outside the scope. A rename is two paths, the old and the new.
 
-1. Create the approved series in order. For each commit:
-   - Mark untracked paths with `git add -N -- <paths>` so the pathspec resolves;
-     this does not stage their content. Never use `git add .`, `git add -A`, or
-     `git commit -a`.
-   - Review `git diff HEAD -- <paths>`, the exact working-tree content the commit
-     will include. Confirm every path/hunk belongs to this commit and contains no
-     secrets. If a path has both staged and unstaged changes, stop: path-level
-     grouping cannot preserve the partial selection. If an unexpected hunk or
-     secret appears, stop and preserve the index.
-   - Commit only those paths with `git commit -m ... -- <paths>`, using one `-m`
-     per paragraph, not literal `\n`. This leaves changes staged for other commits
-     untouched. Respect hooks and checks; never disable them to make a commit
-     succeed. No destructive Git, amend, rebase, force-push, source edits,
-     isolation, push, or PR under this workflow.
-2. If a commit or hook fails, stop the series. Preserve completed commits, the
-   remaining changes, and the index; report the blocker instead of retrying blindly
-   or folding the failure into a later commit.
-3. Verify each hash, complete message, included files, the final remaining changes,
-   and staged status. Report actual validation and leave commits local.
+```sh
+python3 <skill-base>/scripts/series.py propose c1 <<'JSON'
+{"commits": [{"message": "feat(api): add x\n\nwhy it matters", "paths": ["src/x.ts"]}], "leave": []}
+JSON
+```
 
-## Pre-send check
+| Confirmation policy | Command |
+| :--- | :--- |
+| required | `propose c<N>` prints the table and its [gate](../shared/gate/SKILL.md). Send it and stop. Any change to paths, grouping, or messages uses the next ID. After approval, run `apply c<N>` once. |
+| not-required | `auto c<N>` checks and creates the series in one call. |
+| inside `/gh` PR delivery | `propose c<N> --no-gate` for the table in the `github` gate, then `apply c<N>` after that gate is approved. |
 
-Before sending any proposal, result, or blocker, verify:
+## Blocked
 
-1. The reply opens with the commit table from `references/output.md`.
-2. The table has exactly the columns `ID`, `Type`, `Subject`, `Body`, `Files`.
-3. Every commit is one row. No commit is described only in prose or a code block.
-4. Branch, merge, push/PR, check, and remaining-state details are Item/Value rows,
-   not prose.
+Exit `3` means nothing more was committed; completed commits, remaining work, and the
+index are preserved. Correct a wrong series and propose it again. Otherwise report the
+printed table and stop:
 
-If any check fails, rewrite the reply before sending.
+- **Possible secret:** never repeat the value. Only after the user confirms a false
+  positive, add the path to `not_secret`.
+- **Files or `HEAD` changed:** inspect the change, then propose the next ID.
+- **Hook failure:** report it. Never retry blindly, disable a hook, or work around it.
 
-Never offer or suggest a PR at completion. When invoked inside `gh` PR delivery, return local
-commit evidence to that workflow; do not independently publish.
-
-**Done when:** only authorized changes are committed in the approved series and
-verified, or a precise blocker is reported with work/index preserved. Tool
-permissions still apply even when routine confirmation is skipped.
-
-## Dependencies
-
-None. The preflight helper is read-only inspection, not an isolation dependency.
+No amend, rebase, force-push, source edits, isolation, push, or PR under this workflow.
+Inside `/gh` PR delivery, return the result to that workflow instead of replying with it.
