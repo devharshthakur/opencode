@@ -12,6 +12,9 @@ COPY --chown=node:node .git ./.git
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# docs/project/changelog.md includes the root changelog
+COPY --chown=node:node CHANGELOG.md ./
+
 # preview rewrites the config as a temp file, so docs must be node-writable
 COPY --chown=node:node docs ./docs
 

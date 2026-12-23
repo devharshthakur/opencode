@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const repo = 'https://github.com/devharshthakur/opencode'
+const { version } = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+)
 
 export default withMermaid(
   defineConfig({
@@ -31,7 +35,7 @@ export default withMermaid(
         { text: 'Concepts', link: '/concepts/agents', activeMatch: '/concepts/' },
         { text: 'Reference', link: '/reference/commands', activeMatch: '/reference/' },
         {
-          text: 'v1.0.0-beta',
+          text: `v${version}`,
           items: [
             { text: 'Changelog', link: '/project/changelog' },
             { text: 'Releases', link: `${repo}/releases` }
