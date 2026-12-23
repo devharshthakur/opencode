@@ -10,16 +10,17 @@ and keeps building, committing, and publishing as separate steps you control.
 [![Documentation](https://img.shields.io/badge/docs-oc-4f46e5?style=flat-square)](https://devharshthakur.github.io/opencode/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-```text
-/plan Add CSV export to the reports page
-approve r1
-/commit
-```
-
 ## Quick start
 
 oc is a global OpenCode configuration. It lives in `~/.config/opencode` and applies
 to every project.
+
+You need [OpenCode V2](https://opencode.ai/docs/), Git, and an account with a model provider OpenCode supports.
+
+> [!NOTE]
+> If `~/.config/opencode` already exists, back up its files first. Clone needs a
+> missing or empty target. See [Install](https://devharshthakur.github.io/opencode/introduction/install)
+> to merge by hand.
 
 ```sh
 git clone https://github.com/devharshthakur/opencode.git ~/.config/opencode
