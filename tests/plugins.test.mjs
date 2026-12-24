@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url"
 import contextBudget from "../plugins/context-budget.ts"
 import skillAttach from "../plugins/skill-attach.ts"
 
-const SKILLS = ["caveman", "ponytail", "planning", "gate", "workflow", "commit", "gh", "fix", "worker"]
+const SKILLS = ["ponytail", "planning", "gate", "workflow", "commit", "gh", "fix", "worker"]
 const PNG = Buffer.from("89504e470d0a1a0a", "hex")
 
 const plan = (id) =>
@@ -70,13 +70,13 @@ for (const [name, reply] of [["approve r2", "approve r2"], ["/approve r2", appro
     const s = await session()
     await s.send(planCommand)
     assert.equal(s.locked(), true)
-    assert.deepEqual(s.pins(), ["caveman", "gate", "planning", "ponytail"])
+    assert.deepEqual(s.pins(), ["gate", "planning", "ponytail"])
     s.reply(plan("r1"))
     await s.send("change T1")
     s.reply(plan("r2"))
     await s.send(reply)
     assert.equal(s.locked(), false)
-    assert.deepEqual(s.pins(), ["caveman", "ponytail", "workflow"])
+    assert.deepEqual(s.pins(), ["ponytail", "workflow"])
     assert.match(s.entries.get("approved-plan"), /^Approved: plan r2\./)
     assert.match(s.entries.get("approved-plan"), /## Plan: Example\nRevision: r2\n\n- \[ \] T1 Keep \*this\* verbatim$/)
     assert.deepEqual(s.log, [])
@@ -146,7 +146,7 @@ for (const [skill, gate] of [["commit", "commit c1"], ["gh", "github g1"]]) {
     await s.send(`Go.\n<!-- opencode:skill ${skill} gate -->`)
     s.reply(`Gate: ${gate}`, 90_000)
     await s.send(approve())
-    assert.deepEqual(s.pins(), ["caveman", skill, "gate", "ponytail"].sort())
+    assert.deepEqual(s.pins(), [skill, "gate", "ponytail"].sort())
     assert.equal(s.entries.has("approved-plan"), false)
     assert.deepEqual(s.log, [])
   })
@@ -157,7 +157,7 @@ test("a new command drops the approved plan; plain messages keep it", async () =
   await s.send("Fix it.\n<!-- opencode:skill fix gate -->\n<!-- opencode:lock fix -->")
   s.reply(plan("r1"))
   await s.send("approve r1")
-  assert.deepEqual(s.pins(), ["caveman", "fix", "ponytail", "workflow"])
+  assert.deepEqual(s.pins(), ["fix", "ponytail", "workflow"])
   await s.send("continue")
   assert.equal(s.entries.has("approved-plan"), true)
   await s.send("Commit.\n<!-- opencode:skill commit gate -->")
@@ -170,13 +170,13 @@ test("a keep command adds its skills and preserves the lock and the plan", async
   await s.send(planCommand)
   await s.send(worker)
   assert.equal(s.locked(), true)
-  assert.deepEqual(s.pins(), ["caveman", "gate", "planning", "ponytail", "worker"])
+  assert.deepEqual(s.pins(), ["gate", "planning", "ponytail", "worker"])
   s.reply(plan("r1"))
   await s.send("approve r1")
   await s.send(worker)
   assert.equal(s.locked(), false)
   assert.equal(s.entries.has("approved-plan"), true)
-  assert.deepEqual(s.pins(), ["caveman", "ponytail", "worker", "workflow"])
+  assert.deepEqual(s.pins(), ["ponytail", "worker", "workflow"])
 })
 
 test("attached images are pinned by a path that lasts", async () => {

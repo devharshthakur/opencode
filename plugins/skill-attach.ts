@@ -2,12 +2,9 @@
 // enforce command workflow locks with session permissions and permission hooks,
 // and guard unpermissioned Code Mode tools with explicit permission checks.
 //
-// `caveman` is pinned on every session by default; a message starting with
-// "stop caveman" or "normal mode" unpins it, and one starting with "caveman mode"
-// or "/caveman" pins it again. `ponytail` is pinned on editing agents (`dev`,
-// `implement`, `ui`), `workflow` is auto-pinned on worker agents (`implement`,
-// `ui`, `lead`), and `agent-handoff` is auto-pinned on coordinator agents (`lead`,
-// `auditor`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
+// `ponytail` is pinned on editing agents (`dev`, `implement`, `ui`), `workflow` is
+// auto-pinned on worker agents (`implement`, `ui`, `lead`), and `agent-handoff` is
+// auto-pinned on coordinator agents (`lead`, `auditor`). A command's trailing `<!-- opencode:skill [<id>...] -->` marker replaces
 // the previous command's skills; an empty marker clears them, and `keep` and
 // `approve` commands add to them. A trailing
 // `<!-- opencode:lock ask|discuss|plan|fix|keep|approve -->` marker enforces
@@ -30,15 +27,15 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
 
-const CAVEMAN = "caveman"
 const PONYTAIL = "ponytail"
 const WORKFLOW = "workflow"
 const AGENT_HANDOFF = "agent-handoff"
 const PONYTAIL_AGENTS = new Set(["dev", "implement", "ui"])
 const WORKFLOW_AGENTS = new Set(["implement", "ui", "lead"])
 const HANDOFF_AGENTS = new Set(["lead", "auditor"])
-const MANAGED_ALWAYS = new Set([CAVEMAN, PONYTAIL])
-const MODE_KEY = "caveman-mode"
+// Entries of the removed `caveman` skill; sessions created before its removal may still hold them.
+const RETIRED_SKILL = "caveman"
+const RETIRED_MODE_KEY = "caveman-mode"
 const LOCK_KEY = "workflow-lock"
 const PLAN_KEY = "approved-plan"
 const IMAGES_KEY = "session-images"
@@ -52,8 +49,6 @@ const APPROVAL_COMPACT_TOKENS = 60_000
 const skillMarker = /\n?<!--\s*opencode:skill((?:\s+[a-z0-9-]+)*)\s*-->\s*$/
 const lockMarker = /\n?<!--\s*opencode:lock\s+(ask|discuss|plan|fix|keep|approve)\s*-->\s*$/
 const approvalInputPattern = /\nApproval input:(?:\n([\s\S]*))?$/
-const cavemanOff = /^(stop caveman|normal mode)\b/i
-const cavemanOn = /^(caveman mode\b|\/caveman(?!\s+status\b)(\s|$))/i
 const plainApprove = /^approve\s+(?=[a-z]\d+\b)/i
 const briefFlag = /(?:^|\s):brief(?:\s|$)/i
 const gateID = /^[a-z]\d+\b/i
@@ -144,12 +139,10 @@ const CODEMODE_TOOL_ACTION = new Set([
 ])
 
 const entryKey = (skillID: string) => `skill.${skillID}`
-const modeValue = (on: boolean) => `Caveman mode: ${on ? "on" : "off"}`
 
-function alwaysSkills(agent: string | undefined, cavemanOn: boolean): string[] {
+function alwaysSkills(agent: string | undefined): string[] {
   const role = agent ?? "dev"
   const ids: string[] = []
-  if (cavemanOn) ids.push(CAVEMAN)
   if (PONYTAIL_AGENTS.has(role)) ids.push(PONYTAIL)
   if (WORKFLOW_AGENTS.has(role)) ids.push(WORKFLOW)
   if (HANDOFF_AGENTS.has(role)) ids.push(AGENT_HANDOFF)
@@ -350,14 +343,6 @@ export default Plugin.define({
       }
     }
 
-    async function setMode(sessionID: string, on: boolean) {
-      try {
-        await ctx.session.instructions.entry.put({ sessionID, key: MODE_KEY, value: modeValue(on) })
-      } catch (error) {
-        console.error("skill-attach: failed to save caveman mode", error)
-      }
-    }
-
     async function setLock(sessionID: string, lock: LockMode | null, hadLock: boolean) {
       try {
         if (lock) {
@@ -395,9 +380,7 @@ export default Plugin.define({
     async function restore(sessionID: string) {
       try {
         const [present, session] = await Promise.all([entries(sessionID), ctx.session.get({ sessionID })])
-        const cavemanOn = present.get(MODE_KEY) !== modeValue(false)
-        if (!present.has(MODE_KEY)) await setMode(sessionID, cavemanOn)
-        const wanted = alwaysSkills(session.agent, cavemanOn)
+        const wanted = alwaysSkills(session.agent)
         await pin(sessionID, wanted.filter((id) => !present.has(entryKey(id))))
       } catch (error) {
         console.error("skill-attach: failed to restore pinned skills", error)
@@ -443,10 +426,7 @@ export default Plugin.define({
 
         try {
           const [present, session] = await Promise.all([entries(sessionID), ctx.session.get({ sessionID })])
-          const first = !present.has(MODE_KEY)
           const text = event.prompt.text.trimStart()
-          const wasOn = present.get(MODE_KEY) !== modeValue(false)
-          const on = cavemanOff.test(text) ? false : cavemanOn.test(text) ? true : wasOn
 
           const approval = parseApproval(lockDirective, text)
           const messages = approval ? await ctx.session.context({ sessionID }) : []
@@ -454,9 +434,9 @@ export default Plugin.define({
           const planApproved = gate !== null && gate.id.startsWith("r") && !approval?.brief
 
           const pinnedIDs = [...present.keys()].filter((key) => key.startsWith("skill.")).map((key) => key.slice(6))
-          const always = alwaysSkills(session.agent, on)
+          const always = alwaysSkills(session.agent)
           const marked = skillMatch ? [...new Set(skillMatch[1].split(/\s+/).filter(Boolean))] : []
-          const current = pinnedIDs.filter((id) => !MANAGED_ALWAYS.has(id))
+          const current = pinnedIDs.filter((id) => id !== PONYTAIL && id !== RETIRED_SKILL)
           // `/approve` and `/use:worker` continue the current workflow: they add to its skills instead of replacing them.
           const continues = lockDirective === "approve" || lockDirective === "keep"
           const command = skillMatch && !continues ? marked : null
@@ -472,7 +452,6 @@ export default Plugin.define({
 
           await unpin(sessionID, removed)
           await pin(sessionID, added)
-          if (first || on !== wasOn) await setMode(sessionID, on)
 
           const currentLock = parseLock(present.get(LOCK_KEY))
           const nextLock = resolveNextLock(currentLock, lockDirective, skillMatch !== null, planApproved)
@@ -494,6 +473,10 @@ export default Plugin.define({
             }
           } else if (command && present.has(PLAN_KEY)) {
             await ctx.session.instructions.entry.remove({ sessionID, key: PLAN_KEY })
+          }
+
+          if (present.has(RETIRED_MODE_KEY)) {
+            await ctx.session.instructions.entry.remove({ sessionID, key: RETIRED_MODE_KEY })
           }
         } catch (error) {
           console.error("skill-attach: failed to update session state", error)
