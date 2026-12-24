@@ -14,7 +14,7 @@ unpermissioned Code Mode tools.
 A pinned skill is stored in the session's instructions, under the key
 `skill.<id>`, rather than in the conversation. The plugin:
 
-1. pins `caveman` on every session by default, `ponytail` on editing agents
+1. pins `ponytail` on editing agents
    (`dev`, `implement`, `ui`), `workflow` on worker agents (`implement`, `ui`,
    `lead`), and `agent-handoff` on coordinator agents (`lead`, `auditor`);
 2. reads trailing `<!-- opencode:skill ... -->` markers on a command and pins those
@@ -43,18 +43,6 @@ load a pinned skill again:
 4. a `<skill_files>` list of the skill's other files.
 
 Built-in skills without a directory get only the note and body.
-
-### Caveman switch
-
-The switch is stored in the session as `Caveman mode: on` or `Caveman mode: off`.
-It reacts only at the start of a message:
-
-| Message starts with | Effect |
-| :--- | :--- |
-| `stop caveman` or `normal mode` | Unpins `caveman` |
-| `caveman mode` or `/caveman` | Pins `caveman` again |
-
-`/caveman status` reports the mode without changing it.
 
 ### Workflow locks
 

@@ -11,7 +11,6 @@ request small.
 
 | Skill | What it does |
 | :--- | :--- |
-| `caveman` | Short, direct replies that keep every technical detail. Turn it off with `stop caveman` or `normal mode`. |
 | `ponytail` | Smallest complete change: reuse before writing, delete before adding, and finish every caller a change touches. Pinned on editing agents (`dev`, `implement`, `ui`). Adapted from DietrichGebert/ponytail (MIT). Hidden. |
 
 ## Command skills
@@ -53,7 +52,7 @@ Loaded when the work calls for them, or when you ask.
 | `tdd` | Test-first work, when you ask for it. |
 | `writing-for-agents` | Writing or reviewing commands, skills, and other instructions for agents. |
 
-These three are the only skills, besides `caveman`, that appear in the agent's
+These three are the only skills listed on this page that appear in the agent's
 skill list.
 
 ## Tool skills
