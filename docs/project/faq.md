@@ -35,10 +35,10 @@ approval, an unlocked `dev` session (or `/quick`) can still edit project files a
 run shell commands. Review permissions and policies before unattended runs; see
 [Configuration](../reference/configuration#policies).
 
-## Why are the replies so short?
+## Can I change how replies are written?
 
-The `caveman` skill keeps replies brief without dropping technical detail. Start a
-message with `stop caveman` to turn it off for the session. See
+Yes. Replies follow the plain language rules in `AGENTS.md`: the answer comes first,
+in familiar words and short, complete sentences. Edit those rules to change it. See
 [Customize oc](../guides/customize#reply-style).
 
 ## Why do helpers use a different model from the one I picked?

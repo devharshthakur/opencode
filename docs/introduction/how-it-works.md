@@ -38,8 +38,8 @@ decides how much the agent may do. For example, `/ask` can only read, while
 ### Skills
 
 A skill is a written procedure the agent follows, such as how to plan or how to
-write a commit series. Commands load the skills they need. Two skills are always
-on: `caveman` keeps replies short, and `ponytail` keeps changes small.
+write a commit series. Commands load the skills they need. One skill, `ponytail`,
+is always on for agents that edit files, and keeps changes small.
 See [Commands and skills](/concepts/commands-and-skills).
 
 ### Plugins

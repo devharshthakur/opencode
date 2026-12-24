@@ -30,7 +30,7 @@ request each need their own go-ahead. Approving a plan never commits anything.
 **Specialist helpers.** Read-only helpers explore your code and review finished work.
 When you ask for it, implementation helpers can take on approved steps.
 
-**Lean by default.** Answers are terse, changes are as small as they can be while
+**Lean by default.** Answers are in plain language, changes are as small as they can be while
 still complete, and long sessions are summarized so they stay fast and cheap.
 
 ## Is it for you?
