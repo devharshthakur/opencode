@@ -24,7 +24,6 @@ The agent gets a skill in one of three ways.
 
 ### 1. Always on
 
-`caveman` (short replies) is active in every session from the first message;
 `ponytail` (small, complete changes) is active on editing agents (`dev`,
 `implement`, and `ui`), and `workflow` is auto-pinned on worker agents
 (`implement`, `ui`, and `lead`).

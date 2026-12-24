@@ -19,7 +19,7 @@ report observed before/after measurements and conditions in `Validation`, or
 state what's unmeasured. For refactors, name preserved or changed behavior in
 `Changes`. Add a section only for distinct material information such as migration
 steps or reviewer actions. Follow repository templates and preserve human-written
-content on updates. Write normal reviewer-facing prose, not caveman shorthand.
+content on updates. Write for reviewers.
 
 ## Chat result
 

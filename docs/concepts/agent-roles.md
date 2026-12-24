@@ -73,6 +73,7 @@ run on a different model from the one that wrote the code. See
 
 All agents share a short rule set in `AGENTS.md`. Among other things, they:
 
+- write in plain language, with the answer or result first;
 - keep existing work and stop when it's unclear who owns a change;
 - check current official documentation before relying on a library or tool;
 - never create branches, commits, or pull requests without explicit permission;
