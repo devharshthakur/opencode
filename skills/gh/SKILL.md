@@ -57,8 +57,7 @@ that policy and say so in the preview.
 
 ## Write for GitHub
 
-Text posted to GitHub is public and appears under the user's name. Write normal,
-plain prose, never caveman shorthand. Use GitHub-flavored Markdown, verified issue
+Text posted to GitHub is public and appears under the user's name. Use GitHub-flavored Markdown, verified issue
 references (`Refs #12`), and closing keywords only when the user asked to close the
 issue. Pass bodies through `--body-file` or stdin from a file under the approved temp
 root, never interpolated into shell code; delete the file afterwards. Preserve

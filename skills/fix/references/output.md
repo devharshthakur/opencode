@@ -2,8 +2,7 @@
 
 Use the matching Markdown layout in chat. Keep labels and order; replace every
 placeholder and omit only lines marked optional when inapplicable. Use short
-sentences and avoid repeating evidence, status, or next steps. Caveman governs
-chat phrasing, not approval wording. Warnings, clarifying questions, and
+sentences and avoid repeating evidence, status, or next steps. Warnings, clarifying questions, and
 material evidence may need more space. Do not shrink away required facts.
 For routine progress, use one line per phase change; include required resource
 checkpoints and permission requests when due.
