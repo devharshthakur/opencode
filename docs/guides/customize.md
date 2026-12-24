@@ -73,13 +73,15 @@ Use `{env:NAME}` references rather than pasting keys into tracked files.
 
 ## Reply style
 
-Two skills are on in every session:
+Every agent writes in plain language, following the principles of
+[ISO 24495-1:2023](https://www.iso.org/standard/78907.html): readers get what they
+need, find it, understand it, and can use it. To change the style, edit the
+**Plain language** section of `AGENTS.md`.
 
-- **caveman** keeps replies short. Start a message with `stop caveman` or
-  `normal mode` to turn it off for the session, and `caveman mode` to turn it back
-  on. To remove it everywhere, delete `skills/caveman`.
-- **ponytail** keeps changes as small as they can be while still complete. To
-  remove it, delete `skills/ponytail`.
+## Change size
+
+The **ponytail** skill keeps changes as small as they can be while still complete.
+It is on for agents that edit files. To remove it, delete `skills/ponytail`.
 
 ## Adapt a setup guide: `/setup`
 

@@ -30,8 +30,8 @@ features:
     title: Every risky step has its own gate
     details: Building, committing, pushing, and opening pull requests are separate decisions. Approving one never approves the next.
   - icon: ✂️
-    title: Short answers, small changes
-    details: Replies stay terse and changes stay minimal by default, which saves tokens and keeps diffs easy to review.
+    title: Plain answers, small changes
+    details: Replies use plain language and lead with the answer. Changes stay minimal, which keeps diffs easy to review.
 ---
 
 ## A task in three messages

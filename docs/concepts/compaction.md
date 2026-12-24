@@ -23,7 +23,7 @@ up from the summary alone.
 | Kept | Dropped |
 | :--- | :--- |
 | The agent's instructions and `AGENTS.md` | The conversation itself |
-| Pinned skills (`caveman`, `ponytail`, and the current command's skills) and active workflow locks | Tool output and file contents read earlier |
+| Pinned skills (`ponytail` and the current command's skills) and active workflow locks | Tool output and file contents read earlier |
 | The approved plan, word for word | Skills the agent loaded on its own |
 | The file paths of images you attached | The images themselves |
 | The compaction summary and about 8,000 tokens of recent messages | |
@@ -38,7 +38,7 @@ conversation, so pinned skills come through unchanged, and oc re-pins anything
 missing afterwards.
 
 For example, if a session compacts in the middle of a `/plan`, the next reply still
-follows the plan procedure and still writes tersely.
+follows the plan procedure.
 
 Skills the agent loaded by itself are listed in the summary, so it can load them
 again when the work needs them.
@@ -52,12 +52,6 @@ Pasted images and screenshots are copied to OpenCode's temporary folder, because
 originals can disappear within minutes. Images attached from elsewhere on disk stay
 where they are. The copies last until your system cleans its temporary folder; after
 that, only the plan's written visual requirements remain.
-
-## The caveman switch
-
-If you turned off short replies with `stop caveman`, they stay off after compaction.
-The switch is stored with the session, not in the conversation. See
-[the caveman switch](../reference/plugins#caveman-switch).
 
 ## Settings
 
