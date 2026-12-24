@@ -56,7 +56,7 @@ Strict read-only leaf that finds implementations, callers, and tests, and answer
 with `path:line` references.
 
 - **Allowed:** read files, search file names and contents, web search and fetch,
-  and the todo list (`caveman` is pinned automatically by `skill-attach`).
+  and the todo list.
 - **Not allowed:** edits, shell commands, Context7, loading skills via the `skill`
   tool, or starting other helpers.
 - **Limit:** 25 steps per run.
@@ -68,7 +68,7 @@ large multi-area sweeps in `/plan`, `/discuss`, and `/ask`.
 
 - **Allowed:** read files, search, web search and fetch, `execute` (Code Mode) for
   Context7 lookups, the todo list, and dispatching parallel `explore` children
-  (`caveman` and `agent-handoff` are pinned automatically by `skill-attach`).
+  (`agent-handoff` is pinned automatically by `skill-attach`).
 - **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
   `skill-attach`), loading skills via the `skill` tool, or starting non-`explore`
   helpers.
@@ -79,8 +79,7 @@ large multi-area sweeps in `/plan`, `/discuss`, and `/ask`.
 Reviews finished changes independently and reports findings with evidence.
 
 - **Allowed:** read files, search, web fetch, the todo list, and bounded `explore`
-  lookups when running at depth 1 (`caveman` is pinned automatically by
-  `skill-attach`).
+  lookups when running at depth 1.
 - **Not allowed:** edits, shell commands, web search, loading skills via the
   `skill` tool, or starting non-`explore` helpers (at depth 2 under `lead`,
   inspects directly).
@@ -91,8 +90,7 @@ Reviews finished changes independently and reports findings with evidence.
 Writes a plan draft with a heavier model. Used only when you ask for it.
 
 - **Allowed:** read files, search, web search and fetch, `execute` (Code Mode)
-  for Context7 lookups, the todo list, and bounded `explore` lookups (`caveman`
-  is pinned automatically by `skill-attach`).
+  for Context7 lookups, the todo list, and bounded `explore` lookups.
 - **Not allowed:** edits, shell commands, mutating Code Mode tools (guarded by
   `skill-attach`), loading skills via the `skill` tool, or starting non-`explore`
   helpers.
@@ -107,7 +105,7 @@ is denied under workflow locks (`ask`, `discuss`, `plan`, `fix`).
 - **Allowed:** read files, search, shell commands (for read-only Git preflight,
   diffs, and validation checks), web search and fetch, skills, `execute` (Code
   Mode) for Context7 lookups, the todo list, and dispatching `explore`,
-  `implement`, `ui`, and `verify` (`caveman`, `workflow`, and `agent-handoff` are
+  `implement`, `ui`, and `verify` (`workflow` and `agent-handoff` are
   pinned automatically by `skill-attach`).
 - **Not allowed:** `edit` (delegates all source edits to `implement`/`ui`),
   `question`, browser tools, automation or cross-session/unallowed MCP tools,
@@ -121,7 +119,7 @@ Builds approved plan steps and returns proof that they work. Needs
 
 - **Allowed:** project read, edit, search, shell commands, web search and fetch,
   skills, `execute` (Code Mode) for Context7 lookups, the todo list, and bounded
-  `explore` lookups when running at depth 1 (`caveman`, `ponytail`, and `workflow`
+  `explore` lookups when running at depth 1 (`ponytail` and `workflow`
   are pinned automatically by `skill-attach`).
 - **Not allowed:** `question`, browser tools (`browser`, `browse_*`,
   `chrome-devtools_*`), automation or cross-session/unallowed MCP tools, starting
@@ -134,7 +132,7 @@ Builds components, pages, and styles that match the project's design. Needs
 
 - **Allowed:** read, edit, search, shell commands, web search and fetch, skills,
   `execute` (Code Mode) for Context7 lookups, image generation, the todo list, and
-  bounded `explore` lookups when running at depth 1 (`caveman`, `ponytail`, and
+  bounded `explore` lookups when running at depth 1 (`ponytail` and
   `workflow` are pinned automatically by `skill-attach`).
 - **Not allowed:** `question`, browser tools, automation or cross-session/unallowed
   MCP tools, or starting non-`explore` helpers.

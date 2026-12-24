@@ -68,10 +68,9 @@ Running the command again re-pins its skills.
 
 See [Commit and open a PR](../guides/commit-and-pr#branch-rules).
 
-## Replies are too short, or in the wrong language
+## Replies are in the wrong language
 
-Start a message with `stop caveman` or `normal mode` for full sentences. For
-another language, ask for it explicitly; see
+Replies are in English by default. For another language, ask for it explicitly; see
 [Plugins](../reference/plugins#english-output).
 
 ## OpenCode seems stuck

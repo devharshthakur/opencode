@@ -10,7 +10,7 @@ What each setting in oc's config files does. For step-by-step changes, see
 | `opencode.jsonc` | No | Your config: models, permissions, MCP servers. OpenCode reads this file. |
 | `opencode.sample.jsonc` | Yes | The starting point you copy to `opencode.jsonc`. Uses only `{env:...}` references for keys. |
 | `cli.json` | Yes | Terminal interface settings: theme, diffs, notifications, permission prompts. |
-| `AGENTS.md` | Yes | Rules every agent follows. |
+| `AGENTS.md` | Yes | Rules every agent follows, including the plain language rules for replies and documents. |
 | `package.json` | Yes | The plugin dependency, config check and tests (`npm run check`), and docs site scripts. |
 
 `service.json` is also ignored by Git. OpenCode writes it; don't edit or commit it.
